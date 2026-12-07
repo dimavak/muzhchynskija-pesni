@@ -392,6 +392,23 @@ kbd { font: 500 13px var(--sans); border: 1px solid var(--rule-2); border-bottom
 .corr-fab svg { width: 18px; height: 18px; fill: currentColor; }
 .corr-hint { display: flex; align-items: center; gap: 8px; margin: 20px 0 0; font-size: 15px; color: var(--ink-3); }
 .corr-hint svg { flex: none; width: 16px; height: 16px; fill: var(--ink-3); }
+/* a mistake in the notes: the visitor taps the place on the scan */
+.p-err { margin: 8px 0 0; }
+.linkbtn { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; color: var(--ink-3); font: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.linkbtn:hover { color: var(--ink); }
+.linkbtn svg { flex: none; width: 16px; height: 16px; fill: currentColor; }
+body.picking .sheet-img { cursor: crosshair; outline: 3px dashed var(--thread); outline-offset: 3px; }
+.pick-bar { position: fixed; z-index: 56; left: 50%; top: max(12px, env(safe-area-inset-top)); transform: translateX(-50%); display: flex; align-items: center; gap: 12px; width: min(560px, calc(100vw - 24px)); padding: 10px 10px 10px 16px; border-radius: 12px; background: var(--thread); color: var(--thread-ink); box-shadow: var(--shadow); font-size: 16px; }
+.pick-bar[hidden] { display: none; }
+.pick-bar span { flex: 1; }
+.pick-bar button { border: 1px solid currentColor; border-radius: 18px; background: transparent; color: inherit; padding: 6px 14px; font: inherit; font-size: 15px; }
+.corr-pin { position: absolute; width: 22px; height: 22px; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid #d0021b; box-shadow: 0 0 0 3px rgba(255, 255, 255, .8); pointer-events: none; }
+.corr-dlg .npick { position: relative; margin: 4px 0 0; border: 1px solid var(--rule-2); border-radius: 8px; overflow: hidden; background: #fff; }
+.corr-dlg .npick img { display: block; width: 100%; height: auto; }
+.corr-dlg .ntype { display: grid; gap: 2px; margin: 4px 0 0; }
+.corr-dlg .ntype label { display: flex; gap: 10px; align-items: center; justify-content: flex-start; margin: 0; padding: 5px 0; font-weight: 400; font-size: 16px; text-align: left; }
+.corr-dlg .ntype input { flex: none; width: 18px; height: 18px; min-height: 0; margin: 0; padding: 0; }
+.corr-dlg .nplace { margin: 6px 0 0; }
 dialog.corr-dlg { width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 20px 20px 16px; border: 0; border-radius: 12px; background: var(--page); color: var(--ink); box-shadow: var(--shadow); overscroll-behavior: contain; }
 dialog.corr-dlg::backdrop { background: rgba(18, 12, 12, .5); }
 .corr-dlg h2 { margin: 0 44px 2px 0; font: 700 21px/1.25 var(--serif); }
@@ -1287,7 +1304,7 @@ a.place { text-decoration: none; }
   function scrollListToCur() { var el = $('list').querySelector('[aria-current]'); if (!el) return; el.style.position = 'static'; el.scrollIntoView({ block: 'nearest' }); el.style.position = ''; }
 
   // =====================================================================
-  //  Melody playback through folk-player.js: сапілка, цымбалы, кларнет
+  //  Melody playback through folk-player.js: дудка, цымбалы, кларнет
   // =====================================================================
   var FP = window.FolkPlayer;
   // who wrote the melody down: the mark (Tr., J. K., L. P.) under the notes, read from the scans into notators.js
@@ -1476,6 +1493,10 @@ a.place { text-decoration: none; }
       '<h2 id="corrH">' + t('Прапанаваць праўку') + '</h2><p class="sub" id="corrSong"></p>' +
       '<label for="corrKind">' + t('Дзе памылка') + '</label><select id="corrKind">' + KINDS.map(function (k) { return '<option value="' + k[0] + '">' + t(k[1]) + '</option>'; }).join('') + '</select>' +
       '<div id="corrQuoteBox"><label>' + t('Выдзелены тэкст') + '</label><blockquote id="corrQuote"></blockquote></div>' +
+      '<div id="corrNoteBox" hidden><label>' + t('Месца на нотах') + '</label><div class="npick" id="corrNPick"></div>' +
+        '<fieldset class="ntype" id="corrNType" style="border:0;padding:0;margin:8px 0 0"><legend style="font-weight:600;font-size:15px;padding:0">' + t('Што не так') + '</legend>' +
+        NTYPES.map(function (x, i) { return '<label><input type="radio" name="ntype" value="' + x[0] + '"' + (i ? '' : ' checked') + '>' + t(x[1]) + '</label>'; }).join('') + '</fieldset></div>' +
+      '<p class="nplace" id="corrNPlace" hidden><button type="button" class="linkbtn" id="corrPick">' + svg('flag', '') + t('Пазначыць месца на нотах') + '</button></p>' +
       '<label for="corrSugg" id="corrSuggL">' + t('Як павінна быць') + '</label><textarea id="corrSugg" class="sugg" rows="3" maxlength="2000"></textarea>' +
       '<label for="corrCom">' + t('Каментар') + ' <small>' + t('(па жаданні: чаму так, крыніца)') + '</small></label><textarea id="corrCom" rows="3" maxlength="3000"></textarea>' +
       '<div class="row2"><div><label for="corrName">' + t('Імя') + ' <small>' + t('(па жаданні)') + '</small></label><input id="corrName" autocomplete="name" maxlength="100" value="' + esc(who.name || '') + '"></div>' +
@@ -1489,13 +1510,16 @@ a.place { text-decoration: none; }
     $('corrCancel').addEventListener('click', function () { d.close(); });
     d.addEventListener('click', function (e) { if (e.target === d) d.close(); });
     $('corrKind').addEventListener('change', corrKindUI);
+    $('corrPick').addEventListener('click', function () { d.close(); startPick(); });
     $('corrForm').addEventListener('submit', function (e) { e.preventDefault(); sendCorr(); });
     return d;
   }
   function corrKindUI() {
-    var q = corrCtx && corrCtx.quote, k = $('corrKind').value;
+    var nt = corrCtx && corrCtx.note, q = corrCtx && corrCtx.quote && !nt, k = $('corrKind').value;
     $('corrQuoteBox').hidden = !q;
-    $('corrSuggL').textContent = t(q || k === 'text' ? 'Як павінна быць' : 'Што не так');
+    $('corrNoteBox').hidden = !nt;
+    $('corrNPlace').hidden = !!nt || k !== 'notes' || !(P.mel && P.mel.ev.length);
+    $('corrSuggL').textContent = t(nt ? 'Удакладненне (па жаданні): якая нота павінна быць' : q || k === 'text' ? 'Як павінна быць' : 'Што не так');
   }
   function openCorr(s) {
     if (!cur) return;
@@ -1509,6 +1533,45 @@ a.place { text-decoration: none; }
     d.showModal(); corrCtx0 = Date.now();
     var ta = $('corrSugg'); ta.focus(); if (s) ta.setSelectionRange(0, ta.value.length);
   }
+  // ---- a mistake in the notes: tap the place on the scan ----
+  var NTYPES = [['missing', 'Тут прапушчана нота: яе не чуваць'], ['pitch', 'Нота гучыць не на той вышыні'], ['extra', 'Тут гучыць лішняя нота'], ['rhythm', 'Няправільная даўжыня ці рытм']];
+  var NOTE_NAMES = ['до', 'до♯', 'рэ', 'мі♭', 'мі', 'фа', 'фа♯', 'соль', 'соль♯', 'ля', 'сі♭', 'сі'];
+  var pick = false;
+  function pickBar() {
+    var b = $('pickBar'); if (b) return b;
+    b = document.createElement('div'); b.id = 'pickBar'; b.className = 'pick-bar'; b.hidden = true; b.setAttribute('role', 'status');
+    b.innerHTML = '<span>' + t('Націсніце на ноты там, дзе памылка') + '</span><button type="button" id="pickCancel">' + t('Скасаваць') + '</button>';
+    document.body.appendChild(b);
+    $('pickCancel').addEventListener('click', stopPick);
+    return b;
+  }
+  function startPick() {
+    if (!cur || !P.mel || !P.mel.ev.length) return;
+    stopPlay(); pick = true; document.body.classList.add('picking'); pickBar().hidden = false;
+    var f = document.querySelector('.sheet-img'); if (f) f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  function stopPick() { pick = false; document.body.classList.remove('picking'); var b = $('pickBar'); if (b) b.hidden = true; }
+  function pickAt(si, e) {
+    var k = +si.getAttribute('data-k'), r = si.getBoundingClientRect(), fx = (e.clientX - r.left) / r.width, fy = (e.clientY - r.top) / r.height;
+    var im = P.mel.imgs[k]; if (!im) return;
+    // the note of the melody nearest to the tap, and its number among the notes of this sheet
+    var best = -1, bd = 1e9, n = 0, num = 0;
+    P.mel.ev.forEach(function (ev, i) {
+      if (ev.img !== k || !ev.st) return;
+      if (ev.midi >= 0) n++;
+      var sy = fy < ev.st[2] ? ev.st[2] - fy : fy > ev.st[3] ? fy - ev.st[3] : 0, dd = Math.abs(ev.x - fx) + sy * 4;
+      if (dd < bd) { bd = dd; best = i; num = n; }
+    });
+    stopPick();
+    var ev = P.mel.ev[best], name = ev && ev.midi >= 0 ? NOTE_NAMES[ev.midi % 12] : '';
+    var note = { src: im.src, x: Math.round(fx * 1000) / 1000, y: Math.round(fy * 1000) / 1000, ev: best, k: k };
+    var where = 'Ноты ' + (k + 1) + ', радок ' + (ev ? ev.staff + 1 : '?') + ', каля ' + num + '-й ноты' + (name ? ' (' + name + ')' : '');   // for the admin, in Belarusian
+    openCorr(null);
+    corrCtx = { note: note, quote: where };
+    $('corrKind').value = 'notes'; $('corrSugg').value = '';
+    $('corrNPick').innerHTML = '<img src="' + esc(im.src) + '" alt=""><span class="corr-pin" style="left:' + (fx * 100) + '%;top:' + (fy * 100) + '%"></span>';
+    corrKindUI();
+  }
   function corrError(code) {
     var m = { empty: 'Напішыце, як павінна быць, або каментар.', same: 'Прапанова супадае з выдзеленым тэкстам. Выпраўце яе або дадайце каментар.',
       email: 'Праверце email.', links: 'Калі ласка, без спасылак на сайты.', rate: 'Занадта шмат правак за кароткі час. Паспрабуйце пазней.' }[code] || 'Не атрымалася адправіць. Праверце сетку і паспрабуйце яшчэ раз.';
@@ -1516,6 +1579,12 @@ a.place { text-decoration: none; }
   }
   function sendCorr() {
     var s = corrCtx || {}, sugg = $('corrSugg').value.trim(), com = $('corrCom').value.trim(), name = $('corrName').value.trim(), mail = $('corrMail').value.trim();
+    if (s.note) {
+      // the kind of mistake goes first, in Belarusian for the admin; the place on the scan goes in context_before
+      var ty = (document.querySelector('#corrNType input:checked') || {}).value || 'missing';
+      s.before = 'notes:' + JSON.stringify({ src: s.note.src, x: s.note.x, y: s.note.y, ev: s.note.ev, t: ty });
+      sugg = NTYPES.filter(function (x) { return x[0] === ty; })[0][1] + (sugg ? ': ' + sugg : '');
+    }
     if (!sugg && !com) return corrError('empty');
     if (s.quote && sugg === s.quote && !com) return corrError('same');
     if (mail && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) return corrError('email');
@@ -1620,7 +1689,8 @@ a.place { text-decoration: none; }
         '<div class="p-field"><span class="p-lbl" id="lbl-tr">' + t('Вышыня') + '</span><span class="stepper" role="group" aria-labelledby="lbl-tr"><button id="pTrDown" aria-label="' + t('На паўтон ніжэй') + '">' + svg('minus', '') + '</button><output id="pTr" class="num" aria-live="polite"></output><button id="pTrUp" aria-label="' + t('На паўтон вышэй') + '">' + svg('plus', '') + '</button></span><small>' + t('паўтоны, каб падабраць пад свой голас') + '</small></div>' +
         '<div class="p-field"><label class="p-lbl" for="pTempo">' + t('Тэмп') + '</label><input type="range" id="pTempo" min="50" max="150" step="5" value="' + Math.round(S.tempo * 100) + '"><output id="pTempoV" class="num" for="pTempo"></output></div>' +
       '</div></div>' +
-      '<p class="pnote"' + (helpSeen() && !open ? ' hidden' : '') + '>' + t('«Паслухаць» іграе мелодыю адзін раз. «Развучыць» спачатку дае пачатковы тон, потым іграе павольней і паўтарае па крузе. Налады агульныя для ўсіх песень. Мелодыя распазнана з нот аўтаматычна, таму ў рытме ці асобных нотах магчымыя памылкі. Пстрыкніце на ноты, каб слухаць з гэтага месца; <kbd>Прабел</kbd> — паслухаць або спыніць.') + '</p>';
+      '<p class="pnote"' + (helpSeen() && !open ? ' hidden' : '') + '>' + t('«Паслухаць» іграе мелодыю адзін раз. «Развучыць» спачатку дае пачатковы тон, потым іграе павольней і паўтарае па крузе. Налады агульныя для ўсіх песень. Мелодыя распазнана з нот аўтаматычна, таму ў рытме ці асобных нотах магчымыя памылкі. Пстрыкніце на ноты, каб слухаць з гэтага месца; <kbd>Прабел</kbd> — паслухаць або спыніць.') + '</p>' +
+      (corrOn ? '<p class="p-err"><button class="linkbtn" id="pNoteErr">' + svg('flag', '') + t('Нота прапушчана ці гучыць не так? Пазначце яе на нотах') + '</button></p>' : '');
   }
   // the help under the player is shown for the first few songs, later only with the settings open
   function helpSeen() { return load('helpN', 0) > 3; }
@@ -1840,14 +1910,14 @@ a.place { text-decoration: none; }
       '<p class="src">' + t('На фота — адзіныя вядомыя партрэты спявачак Федароўскага. З кнігі «Życie i prace Jana Karłowicza», Варшава, 1904. Polona, грамадскі набытак') + '</p></div></section>' +
       '<div class="inf-grid">' + infTop.map(function (o) { return '<button class="inf-card" data-facet-set="inf" data-value="' + esc(o.n) + '"><b' + (BE ? '' : ' translate="no"') + '>' + esc(infName(o.n)) + '</b><span>' + esc(o.pl.length ? o.pl.slice(0, 2).join(', ') : BE ? (o.reg || '').replace(' пав.', ' павет') : tv(o.reg || '')) + '</span><small>' + o.c + ' ' + songsWord(o.c) + '</small></button>'; }).join('') + '</div>' +
       '<p class="inf-hint">' + t('Усяго {n} {names}. Націсніце на імя, каб убачыць песні, запісаныя ад гэтага чалавека, або выберыце яго ў фільтры «Ад каго запісана».', { n: nf.format(Object.keys(infMap).length), names: plural(Object.keys(infMap).length, 'імя', 'імёны', 'імёнаў') }) + '</p>' + people(true)) +
-      '<section class="music melody"><div><p class="eyebrow">' + t('Мелодыі') + '</p><h2>' + t('Песні, запісаныя больш за сто гадоў таму, гучаць зноў') + '</h2><p>' + t('Для {n} песень ёсць ноты. Іх можна праслухаць голасам, на дудзе, сапілцы, цымбалах або кларнеце, развучыць павольна і па крузе, падабраць вышыню пад свой голас.', { n: nf.format(own + ref) }) + '</p><p>' + t('Курсор паказвае на нотах, што гучыць зараз.') + '</p></div>' +
+      '<section class="music melody"><div><p class="eyebrow">' + t('Мелодыі') + '</p><h2>' + t('Песні, запісаныя больш за сто гадоў таму, гучаць зноў') + '</h2><p>' + t('Для {n} песень ёсць ноты. Іх можна праслухаць голасам, на дудзе, дудцы, цымбалах або кларнеце, развучыць павольна і па крузе, падабраць вышыню пад свой голас.', { n: nf.format(own + ref) }) + '</p><p>' + t('Курсор паказвае на нотах, што гучыць зараз.') + '</p></div>' +
       '<figure><img src="img/lud-t1.jpg" alt="' + t('Тытульны ліст I тома Lud białoruski, 1897') + '" loading="lazy"><figcaption>' + t('Тытульны ліст I тома, Кракаў, 1897. Polona, грамадскі набытак') + '</figcaption></figure></section>') +
       (ADULT ? '' : '<h2>' + t('Па тамах') + '</h2><ul class="cats vols">' + VOLS.map(function (v) { return '<li><button data-facet-set="vol" data-value="т. ' + v[0] + '"><span>' + t('Том {v}', { v: v[0] }) + ' <small>' + v[1] + '</small></span><span class="num">' + SONGS.filter(function (s) { return s.vol === v[0]; }).length + '</span></button></li>'; }).join('') + '</ul>') +
       '<h2>' + t('Па тыпах') + '</h2><ul class="cats">' + catNames.map(function (c) { return '<li><button data-facet-set="cat" data-value="' + esc(c) + '"><span>' + esc(tv(c)) + '</span><span class="num">' + cats[c] + '</span></button></li>'; }).join('') + '</ul>' +
       '<h2>' + t('Па мясцінах') + '</h2><p>' + t('Усе вёскі і мястэчкі, адкуль паходзяць гэтыя песні, — на <a href="#map">мапе</a>.') + '</p><ul class="cats">' + regionList().map(function (r) { return '<li><button data-facet-set="place" data-value="' + esc(r[0]) + '"><span>' + esc(tv(r[0])) + '</span><span class="num">' + r[1] + '</span></button></li>'; }).join('') + '</ul>' +
       (MINI ? '' : '<div class="places after-cats">' + PLACE_CARDS.map(placeCard).join('') + '</div>') +
       '<h2>' + t('Што ёсць пры песні') + '</h2><p>' + t('Нумар паводле выдання, мясціна (павет і арыгінальны загаловак), ад каго запісана, тэмп, зноскі і старонка. Ноты выразаныя са сканаў; калі ў выданні напісана «na mel. nr …», ноты той мелодыі пастаўлены проста пры песні, нават калі яна ў іншым томе. Пры песнях VI тома пазначаны і танец («Kruciołka», «Polka drobna»…), калі ён ёсць у выданні.') + '</p>' +
-      '<h2>' + t('Мелодыі') + '</h2><p>' + t('Ноты распазнаныя аўтаматычна і гучаць праз сінтэзатар голасам сапілкі, цымбалаў або кларнета, з бурдонам на выбар. «Паслухаць» іграе мелодыю адзін раз, «Развучыць» — павольней і па крузе. Актаву, вышыню і тэмп можна падабраць пад свой голас, а курсор паказвае на нотах, што гучыць зараз. У рытме і асобных нотах магчымыя памылкі распазнавання.') + '</p>' +
+      '<h2>' + t('Мелодыі') + '</h2><p>' + t('Ноты распазнаныя аўтаматычна і гучаць праз сінтэзатар голасам дудкі, цымбалаў або кларнета, з бурдонам на выбар. «Паслухаць» іграе мелодыю адзін раз, «Развучыць» — павольней і па крузе. Актаву, вышыню і тэмп можна падабраць пад свой голас, а курсор паказвае на нотах, што гучыць зараз. У рытме і асобных нотах магчымыя памылкі распазнавання.') + '</p>' +
       '<h2>' + t('Тэкст') + '</h2><p>' + t('Тэкст пераведзены з польскай лацінкі Федароўскага ў беларускую кірыліцу з захаваннем дыялектнага вымаўлення і націскаў. Арыгінальны запіс можна паглядзець кнопкай «Арыгінал» або «Побач».') + '</p>' +
       (ALL && !ADULT ? '<p class="cat-note">' + t('Тэксты і ноты песень, якіх няма ў мужчынскім каталогу, падрыхтаваныя аўтаматычна: тэкст узяты з распазнанага скана выдання і пераведзены ў кірыліцу праграмай, мелодыі распазнаныя праграмай. У іх магчымыя памылкі, асабліва ў націсках і рэдкіх літарах; калі сумняваецеся, глядзіце арыгінал. Заўважылі памылку — паведаміце.') + '</p>' : '') +
       (ADULT || MINI ? '' : '<h2>' + t('Фрывольныя песні') + ' <span class="age">18+</span></h2><p>' + t('Абсцэнныя песні і прыпеўкі да танцаў з тома VIa сабраныя ў <a href="{href}">асобным раздзеле</a> толькі для дарослых. У гэты каталог і пошук яны не трапляюць.', { href: A18 }) + '</p>') +
@@ -2110,7 +2180,9 @@ a.place { text-decoration: none; }
     if (t.closest('#acc')) { st.acc = !st.acc; save('acc', st.acc); rerenderText(); return; }
     if (t.closest('#fsm')) { st.fs = Math.max(15, st.fs - 1); save('fs', st.fs); applyPrefs(); $('fsv').textContent = st.fs; return; }
     if (t.closest('#fsp')) { st.fs = Math.min(32, st.fs + 1); save('fs', st.fs); applyPrefs(); $('fsv').textContent = st.fs; return; }
+    if (t.closest('#pNoteErr')) { startPick(); return; }
     var si = t.closest('.sheet-img');
+    if (si && pick) { pickAt(si, e); return; }
     if (si) {
       var k = +si.getAttribute('data-k');
       if (k < 0 || !P.mel || !P.mel.ev.length) { openZoom(si.querySelector('img').src); return; }
@@ -2139,7 +2211,7 @@ a.place { text-decoration: none; }
   });
   document.addEventListener('keydown', function (e) {
     if (e.target.matches('input[type=search], input[type=text], textarea') || e.target.closest('.leaflet-container') || e.altKey || e.ctrlKey || e.metaKey) return;
-    if (e.key === 'Escape') { closeMenu(); }
+    if (e.key === 'Escape') { if (pick) stopPick(); closeMenu(); }
     else if (e.key === 'ArrowLeft' && e.target.type !== 'range') { go(-1); e.preventDefault(); }
     else if (e.key === 'ArrowRight' && e.target.type !== 'range') { go(1); e.preventDefault(); }
     else if (e.key === '/') { if (matchMedia('(max-width: 900px)').matches) openMenu(); $('q').focus(); e.preventDefault(); }

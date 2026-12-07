@@ -2,7 +2,10 @@
  * folk-player.js — прайгравальнік мелодый зборніка (без знешніх бібліятэк, гук сінтэзуецца ў браўзеры).
  *
  * Інструменты: мужчынскі голас (фармантны сінтэз, галосныя з першага куплета), голас з лірай, дуда,
- * сапілка, цымбалы (мадэль ударанай струны, доўгія ноты — трэмала), кларнет.
+ * дудка (беларуская драўляная дудка: шмат дыхання, форшлагі зверху), цымбалы (мадэль ударанай струны,
+ * доўгія ноты — трэмала), кларнет.
+ * Жывасць: дудка і кларнет вядуць адну фразу без перадыху, ноты пераліваюцца адна ў адну;
+ * кожная нота трохі зрушана ў часе і гучнасці, моцныя долі крыху мацнейшыя, канец фразы сціхае.
  * Голас, ліра і дуда гучаць у чыстым страі ад тонікі; ліра і дуда маюць свой бурдон.
  * Рэжымы: «listen» — адзін раз; «learn» — 70 % тэмпу, спачатку пачатковы тон, паўтор па крузе.
  * Налады (інструмент, актава, бурдон, вышыня ў паўтонах, тэмп) агульныя для ўсіх песень і запамінаюцца.
@@ -15,14 +18,15 @@
 (function (global) {
   'use strict';
   var KEY = 'fed5.player';
-  var DEF = { inst: 'sapilka', octave: -12, drone: false, transpose: 0, tempo: 1 };
+  var DEF = { inst: 'dudka', octave: -12, drone: false, transpose: 0, tempo: 1 };
   var INST = {
     voice:    { name: 'Голас', voice: .9 },
     lira:     { name: 'Голас з лірай', voice: .32, lira: true, ownDrone: true },
     duda:     { name: 'Дуда', duda: true, ownDrone: true },
-    sapilka:  { name: 'Сапілка', wave: [0, 1, .42, .2, .12, .06, .03], att: .025, rel: .07, vib: [5.6, .0045, .2], noise: .055, nq: 2.2, scoop: .03, gain: .3, legato: .93 },
+    // дудка: моцны асноўны тон, слабыя абертоны, шмат дыхання; вібрата позняе і неглыбокае
+    dudka:    { name: 'Дудка', line: true, grace: true, wave: [0, 1, .16, .3, .05, .12, .025, .05, .012, .02], att: .035, rel: .09, vib: [5.2, 10, .35], noise: .1, nq: 1.3, chiff: .5, scoop: 35, gain: .22, lp: 4200 },
     cymbaly:  { name: 'Цымбалы', string: true, gain: .5 },
-    clarinet: { name: 'Кларнет', wave: [0, 1, .03, .72, .03, .48, .02, .26, .02, .14, .01, .08], att: .045, rel: .09, vib: [4.8, .0012, .3], noise: .012, nq: 1.2, scoop: 0, gain: .27, legato: .95, lp: 2800 }
+    clarinet: { name: 'Кларнет', line: true, wave: [0, 1, .03, .72, .03, .48, .02, .26, .02, .14, .01, .08], att: .045, rel: .1, vib: [4.8, 4, .3], noise: .016, nq: 1.2, chiff: .15, scoop: 12, gain: .27, lp: 2800 }
   };
   var OCTAVES = [[12, 'Высока'], [0, 'Як у нотах'], [-12, 'Мужчынскі голас']];
   var LEARN_TEMPO = .7, LOOKAHEAD = 1.0, TICK = 50;
@@ -31,6 +35,7 @@
     var o = {}, v = {};
     try { v = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
     for (var k in DEF) o[k] = (k in v) ? v[k] : DEF[k];
+    if (o.inst === 'sapilka') o.inst = 'dudka';   // сапілку замяніла дудка
     if (!INST[o.inst]) o.inst = DEF.inst;
     return o;
   })();
@@ -83,30 +88,64 @@
   function track(node, end) { node.stop(end); live.push(node); node.onended = function () { var i = live.indexOf(node); if (i >= 0) live.splice(i, 1); }; }
   function hz(m) { return 440 * Math.pow(2, (m - 69) / 12); }
 
-  // wind: periodic wave + breath noise + late vibrato
-  function wind(dest, key, f, t0, dur) {
-    var I = INST[key], o = ctx.createOscillator(), g = ctx.createGain(), node = o;
-    o.setPeriodicWave(waves[key]);
-    o.frequency.setValueAtTime(I.scoop ? f * (1 - I.scoop) : f, t0);
-    if (I.scoop) o.frequency.exponentialRampToValueAtTime(f, t0 + .05);
-    if (I.lp) { var lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = I.lp; o.connect(lp); node = lp; }
-    node.connect(g); g.connect(dest);
-    var end = t0 + Math.max(.05, dur * I.legato);
-    if (I.vib[0]) {
-      var l = ctx.createOscillator(), lg = ctx.createGain();
-      l.frequency.value = I.vib[0]; lg.gain.setValueAtTime(0, t0); lg.gain.linearRampToValueAtTime(f * I.vib[1], t0 + I.vib[2] + .15);
-      l.connect(lg); lg.connect(o.frequency); l.start(t0); track(l, end + I.rel + .05);
-    }
-    if (I.noise) {
+  // wind (дудка, кларнет): one breath per phrase. The tube sounds one note at a time, so a new note
+  // grows out of the previous one: the pitch slides over in a few tens of milliseconds, a little air
+  // escapes as the fingers move, and only a repeated note is tongued (on the dudka it is often split
+  // by a quick grace note from above instead, as village players do). Long notes swell and get a late
+  // vibrato, the end of the phrase sags slightly as the breath runs out.
+  function cents(f, c) { return f * Math.pow(2, c / 1200); }
+  function windLine(dest, key, midi, t, dur, info, vel) {
+    var I = INST[key], L = lines.wind, f = hz(midi), G = I.gain * vel, tune = (Math.random() - .5) * 8;
+    var ft = cents(f, tune);
+    if (!L) {
+      var o = ctx.createOscillator(), amp = ctx.createGain(), lp = ctx.createBiquadFilter(), x = o;
+      o.setPeriodicWave(waves[key]);
+      lp.type = 'lowpass'; lp.frequency.value = I.lp || 6000; o.connect(lp); x = lp;
+      x.connect(amp); amp.connect(dest); amp.gain.setValueAtTime(0, t);
       var n = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), ng = ctx.createGain();
       n.buffer = noise; n.loop = true; bp.type = 'bandpass'; bp.frequency.value = Math.min(9000, f * 2); bp.Q.value = I.nq;
-      ng.gain.setValueAtTime(0, t0); ng.gain.linearRampToValueAtTime(I.noise * 2.2, t0 + .02); ng.gain.linearRampToValueAtTime(I.noise, t0 + .09);
-      ng.gain.setValueAtTime(I.noise, end); ng.gain.linearRampToValueAtTime(0, end + I.rel);
-      n.connect(bp); bp.connect(ng); ng.connect(g); n.start(t0, Math.random() * .5); track(n, end + I.rel + .05);
+      ng.gain.setValueAtTime(0, t); n.connect(bp); bp.connect(ng); ng.connect(amp);
+      var l = ctx.createOscillator(), lg = ctx.createGain(); l.frequency.value = I.vib[0] * (.92 + Math.random() * .16); lg.gain.value = 0; l.connect(lg); lg.connect(o.detune);
+      L = lines.wind = { o: o, bp: bp, ng: ng, lg: lg, env: env(amp), nenv: env(ng), srcs: [open(o, t), open(n, t), open(l, t)] };
+      L.env.t = t; L.nenv.t = t;
+      // the onset: a scoop from below and a puff of air (chiff)
+      o.frequency.setValueAtTime(cents(ft, -I.scoop), t); o.frequency.exponentialRampToValueAtTime(ft, t + .06);
+      L.nenv.to(t + .015, I.noise * (2 + I.chiff * 4)); L.nenv.to(t + .1, I.noise);
+      L.env.to(t + I.att, G);
+    } else {
+      var same = midi === L.midi, pre = .03;
+      if (same && I.grace && dur > .18 && Math.random() < .6) {
+        // a grace note a step above, taken from the start of the note
+        var g = cents(hz(midi + (Math.random() < .5 ? 2 : 1)), tune);
+        L.o.frequency.setValueAtTime(L.f, t - pre); L.o.frequency.setValueAtTime(g, t - .028); L.o.frequency.setValueAtTime(ft, t + .012);
+        L.nenv.to(t - .02, I.noise * 1.8); L.nenv.to(t + .05, I.noise);
+      } else if (same) {
+        // tonguing: the sound stops for an instant and starts again with a little air
+        L.env.to(t - .045, L.env.v); L.env.to(t - .012, G * .12); L.env.to(t + .03, G);
+        L.nenv.to(t - .005, I.noise * (1.5 + I.chiff * 2)); L.nenv.to(t + .07, I.noise);
+      } else {
+        // legato: the next note starts sounding a moment before its time and the two smear together
+        var glide = Math.abs(midi - L.midi) > 4 ? .028 : .016;
+        L.o.frequency.setValueAtTime(L.f, t - pre); L.o.frequency.setTargetAtTime(ft, t - pre * .6, glide);
+        L.bp.frequency.setTargetAtTime(Math.min(9000, f * 2), t - pre * .6, glide);
+        L.nenv.to(t - .01, I.noise * 1.6); L.nenv.to(t + .06, I.noise);
+        L.env.to(t - .02, L.env.v); L.env.to(t + .04, G);
+      }
     }
-    g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(I.gain, t0 + I.att); g.gain.setTargetAtTime(I.gain * .85, t0 + I.att, .15);
-    g.gain.setValueAtTime(I.gain * .85, end); g.gain.linearRampToValueAtTime(0, end + I.rel);
-    o.start(t0); track(o, end + I.rel + .05);
+    L.midi = midi; L.f = ft;
+    // vibrato only on long notes, coming in late; long notes swell a little and ease off
+    L.lg.gain.setTargetAtTime(0, t, .02);
+    if (dur > .55) {
+      L.lg.gain.setTargetAtTime(I.vib[1], t + Math.min(I.vib[2], dur * .5), .12);
+      L.env.to(t + dur * .45, G * 1.08); L.env.to(t + dur - .04, G * .9);
+    }
+    if (info.end) {
+      var e0 = t + dur * (info.last ? 1 : .96), end = e0 + I.rel;
+      L.o.frequency.setValueAtTime(ft, e0 - .06); L.o.frequency.exponentialRampToValueAtTime(cents(ft, -14), end);
+      L.env.to(e0 - .02, L.env.v * .9); L.env.to(end, 0); L.nenv.to(e0, I.noise * .7); L.nenv.to(end, 0);
+      L.srcs.forEach(function (s) { s.stop(end + .1); });
+      lines.wind = null;
+    }
   }
 
   // cymbaly: Karplus-Strong string, two strings of one course slightly apart; cached per pitch
@@ -133,16 +172,17 @@
     for (i = 0; i < len; i++) out[i] = out[i] / (pk || 1) * .8 * (i > len - fade ? (len - i) / fade : 1);
     return (ks[key] = buf);
   }
-  function struck(dest, f, t0, dur) {
+  function struck(dest, f, t0, dur, vel) {
     var I = INST.cymbaly, buf = string(f), step = .085;
     var hits = dur > .45 ? Math.max(2, Math.floor(dur / step)) : 1;   // tremolo on long notes, as the players do
     for (var i = 0; i < hits; i++) {
       var t = t0 + i * step, s = ctx.createBufferSource(), g = ctx.createGain(), last = i === hits - 1;
       s.buffer = buf; s.connect(g); g.connect(dest);
-      var v = I.gain * (i === 0 ? 1 : .55 + Math.random() * .15);
+      var v = I.gain * (vel || 1) * (i === 0 ? 1 : .55 + Math.random() * .15);
       g.gain.setValueAtTime(v, t);
       var off = last ? t + Math.min(buf.duration, (dur - i * step) + 1.1) : t + step + .05;
-      g.gain.setTargetAtTime(0, last ? t0 + dur + .15 : t + step, last ? .3 : .02);
+      // the hammers let the string ring on into the next note, as on a real dulcimer
+      g.gain.setTargetAtTime(0, last ? t0 + dur + .15 : t + step, last ? .35 : .02);
       s.start(t); track(s, Math.min(off, t + buf.duration));
     }
   }
@@ -286,23 +326,25 @@
   }
   // the end of a listened melody: the duda bag empties and its pitch sags, drones fade out
   function closeLines(t) {
-    var D = lines.duda, R = lines.drone;
+    var D = lines.duda, R = lines.drone, W = lines.wind;
+    if (W) { W.env.to(t + .05, 0); W.nenv.to(t + .05, 0); W.srcs.forEach(function (s) { s.stop(t + .15); }); lines.wind = null; }
     if (D) { D.osc.frequency.setValueAtTime(D.f, t - .05); D.osc.frequency.exponentialRampToValueAtTime(D.f * Math.pow(2, -1.2 / 12), t + .35); D.env.to(t - .02, D.env.v); D.env.to(t + .35, 0); D.srcs.forEach(function (s) { s.stop(t + .45); }); lines.duda = null; }
     if (R) { R.g.gain.setValueAtTime(1, t); R.g.gain.linearRampToValueAtTime(0, t + .4); R.srcs.forEach(function (s) { if (INST[S.inst].duda) s.frequency.exponentialRampToValueAtTime(s.frequency.value * Math.pow(2, -1.2 / 12), t + .4); s.stop(t + .5); }); lines.drone = null; }
   }
 
   // i: index of the event in song.ev (none for the starting tone of «Развучыць»)
-  function note(dest, midi, t0, dur, i) {
+  function note(dest, midi, t0, dur, i, vel) {
     var I = INST[S.inst], info = (i != null && song.info[i]) || { end: true, v: 'a', fresh: true };
+    vel = vel || 1;
+    info.last = i == null || i === song.ev.length - 1 || song.ev.slice(i + 1).every(function (e) { return e.midi < 0; });
     if (I.voice) {
-      info.last = i === song.ev.length - 1 || (i != null && song.ev.slice(i + 1).every(function (e) { return e.midi < 0; }));
-      sing(dest, midi, t0, dur, info, I.voice);
+      sing(dest, midi, t0, dur, info, I.voice * (.6 + .4 * vel));
       if (I.lira) liraString(dest, midi, t0, dur, info);
       return;
     }
     if (I.duda) { chanter(dest, midi, t0, dur); return; }
-    var f = hz(midi);
-    if (I.string) struck(dest, f, t0, dur); else wind(dest, S.inst, f, t0, dur);
+    if (I.line) { windLine(dest, S.inst, midi, t0, dur, info, vel); return; }
+    struck(dest, hz(midi), t0, dur, vel);
   }
 
   // drone (бурдон): tonic and fifth with an extra octave, never lower than ~150 Hz, fixed level about a half
@@ -343,11 +385,21 @@
       var e = song.ev[next], t = seg.t0 + (e.b - seg.b0) * sp;
       if (t > horizon) return;
       if (e.midi >= 0) {
-        var d = e.d * sp;
-        note(bus, pitch(e.midi), t, d, next);
+        var d = e.d * sp, h = human(next, sp);
+        note(bus, pitch(e.midi), Math.max(ctx.currentTime + .005, t + h.dt), d - h.dt, next, h.vel);
       }
       next++;
     }
+  }
+  // a person never plays like a machine: a few milliseconds early or late, a little louder or softer;
+  // notes on the beat lean a bit, the last notes of a phrase fall away. The cursor follows the written time.
+  function gauss() { return (Math.random() + Math.random() + Math.random() - 1.5) / 1.5; }
+  function human(i, sp) {
+    var e = song.ev[i], info = song.info[i] || {}, first = i === 0 || !song.info[i - 1];
+    var dt = first ? 0 : Math.max(-.022, Math.min(.022, gauss() * .011 * Math.min(1.4, sp / .5)));
+    var vel = 1 + gauss() * .06 + (Math.abs(e.b - Math.round(e.b)) < 1e-6 ? .04 : -.03);
+    if (info.end) vel *= .88;
+    return { dt: dt, vel: Math.max(.75, Math.min(1.2, vel)) };
   }
   function clear() {
     clearInterval(timer); timer = 0;
