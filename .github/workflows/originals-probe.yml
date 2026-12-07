@@ -9,7 +9,7 @@ jobs:
     steps:
       - run: |
           B=https://files.knihi.com/Knihi/other/Michal_Federowski.Lud_Bialoruski_na_Rusi_Litewskiej.zip
-          for v in 5 6 6a; do curl -sSfL -o v$v.pdf "$B/Michal_Federowski.Lud_Bialoruski_na_Rusi_Litewskiej_$v.pdf"; done
+          for v in 5 6 6a; do curl -sSfL --retry 6 --retry-all-errors --retry-delay 20 -A "Mozilla/5.0" -o v$v.pdf "$B/Michal_Federowski.Lud_Bialoruski_na_Rusi_Litewskiej_$v.pdf" || { curl -sSL -A "Mozilla/5.0" -D - -o /dev/null "$B/Michal_Federowski.Lud_Bialoruski_na_Rusi_Litewskiej_$v.pdf" | head -20; curl -sSL -A "Mozilla/5.0" -D - -o whole.zip "$B" | head -20; ls -la whole.zip; head -c 200 whole.zip; exit 1; }; done
           ls -la *.pdf
           sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y tesseract-ocr tesseract-ocr-pol tesseract-ocr-ita >/dev/null
           tesseract --version | head -1; tesseract --list-langs
