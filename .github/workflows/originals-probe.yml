@@ -8,7 +8,27 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          curl -sSL -o lud.zip https://files.knihi.com/Knihi/other/Michal_Federowski.Lud_Bialoruski_na_Rusi_Litewskiej.zip
-          ls -la lud.zip
-          unzip -l lud.zip
-          tesseract --version || true; tesseract --list-langs || true; which pdftotext mutool || true; python3 -c "import fitz" || true
+          B=https://files.knihi.com/Knihi/other/Michal_Federowski.Lud_Bialoruski_na_Rusi_Litewskiej.zip
+          for v in 5 6 6a; do curl -sSfL -o v$v.pdf "$B/Michal_Federowski.Lud_Bialoruski_na_Rusi_Litewskiej_$v.pdf"; done
+          ls -la *.pdf
+          sudo apt-get -qq update >/dev/null && sudo apt-get -qq install -y tesseract-ocr tesseract-ocr-pol tesseract-ocr-ita >/dev/null
+          tesseract --version | head -1; tesseract --list-langs
+          pip install -q pymupdf
+          python3 - <<'PY'
+          import fitz, json
+          for v in ['5','6','6a']:
+              d=fitz.open(f'v{v}.pdf'); print(v, d.page_count)
+              json.dump([p.get_text() for p in d], open(f'text-v{v}.json','w'), ensure_ascii=False)
+          d=fitz.open('v5.pdf')
+          for i in (30,31,200):
+              d[i].get_pixmap(dpi=300).save(f'p5-{i}.png')
+          PY
+          for i in 30 31 200; do tesseract p5-$i.png ocr5-$i -l pol+ita 2>/dev/null; done
+          ls -la
+      - uses: actions/upload-artifact@v5
+        with:
+          name: probe
+          path: |
+            text-*.json
+            ocr5-*.txt
+            p5-30.png
