@@ -152,7 +152,7 @@ function locate(text, c, what) {
 const rows = await fetchAccepted();
 const applied = [], done = [], skipped = [];
 for (const c of rows) {
-  const tag = `#${c.id} · № ${c.song_id}${c.section === '18' ? ' (18+)' : ''}`;
+  const tag = `#${c.id} · № ${c.song_id}${c.section === '18' ? ' (18+)' : ''}${c.source === 'admin' ? ' · адмін' : c.auto_status === 'прынята' ? ' · аўтаправерка' : ''}`;
   if (!c.quote || !c.suggestion || !c.script) { skipped.push({ c, tag, why: c.kind === 'notes' ? 'праўка нот' : 'няма выдзеленага тэксту або прапановы' }); continue; }
   const song = findSong(c.section, c.song_id);
   if (!song) { skipped.push({ c, tag, why: 'песня не знойдзена' }); continue; }
