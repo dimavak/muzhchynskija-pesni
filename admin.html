@@ -49,6 +49,9 @@ textarea { resize: vertical; min-height: 44px; }
 .card .meta .st { padding: 0 8px; border-radius: 10px; background: var(--linen); color: var(--ink-2); }
 .card .meta .blk { color: var(--thread); font-weight: 600; }
 .card h3 { margin: 12px 0 4px; font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-3); }
+.npin { position: relative; max-width: 720px; border: 1px solid var(--rule, #ccc); border-radius: 8px; overflow: hidden; background: #fff; }
+.npin img { display: block; width: 100%; height: auto; }
+.npin span { position: absolute; width: 22px; height: 22px; transform: translate(-50%, -50%); border-radius: 50%; border: 3px solid #d0021b; box-shadow: 0 0 0 3px rgba(255, 255, 255, .8); }
 blockquote { margin: 0; padding: 8px 12px; border-left: 3px solid var(--thread); background: var(--thread-wash); border-radius: 0 8px 8px 0; font: 17px/1.5 var(--serif); white-space: pre-wrap; }
 blockquote .ctx { color: var(--ink-3); }
 blockquote mark { background: var(--thread-soft); color: var(--on-soft); }
@@ -213,12 +216,19 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
     var base = 'index.html' + (r.section === '18' ? '?r=18&k=all' : '?k=all');
     return '<a href="' + base + '#' + encodeURIComponent(r.song_id) + '" target="_blank" rel="noopener">№ ' + esc(r.song_id) + (r.section === '18' ? ' (18+)' : '') + '</a>';
   }
+  // a mistake in the notes marked on the scan: context_before holds notes:{src,x,y,ev,t}
+  function notesPlace(r) {
+    if (r.kind !== 'notes' || !/^notes:/.test(r.context_before || '')) return null;
+    try { var o = JSON.parse(r.context_before.slice(6)); return /^[\w\/.-]+$/.test(o.src) && isFinite(o.x) && isFinite(o.y) ? o : null; } catch (e) { return null; }
+  }
   function card(r) {
     var d = new Date(r.created_at), h = [];
     h.push('<article class="card" data-id="' + r.id + '"><div class="meta"><b>' + songLink(r) + '</b><span>' + esc(KIND[r.kind] || r.kind) + (r.script ? ' · ' + (r.script === 'lat' ? 'арыгінал' : 'кірыліца') : '') + (r.line_no ? ' · радок ' + r.line_no : '') + '</span>' +
       '<span>' + fmtDate(d) + '</span><span class="st">' + esc(r.status) + '</span>' + (r.source === 'admin' ? '<span class="st">рэдагаванне адміна</span>' : '') + (blocked[r.id] ? '<span class="blk">аўтар заблакаваны</span>' : '') + '<span>#' + r.id + '</span></div>');
-    if (r.quote) h.push('<h3>Выдзелены тэкст</h3><blockquote>' + (r.context_before ? '<span class="ctx">' + esc(r.context_before) + '</span>' : '') + '<mark>' + esc(r.quote) + '</mark>' + (r.context_after ? '<span class="ctx">' + esc(r.context_after) + '</span>' : '') + '</blockquote>');
-    if (r.suggestion != null || r.quote) h.push('<h3>' + (r.quote ? 'Як павінна быць' : 'Што не так') + '</h3>' + (r.status === 'новая' || r.status === 'прынята' ? '<textarea class="sugg" rows="2">' + esc(r.suggestion || '') + '</textarea>' : '<div class="sugg com">' + esc(r.suggestion || '') + '</div>'));
+    var nt = notesPlace(r);
+    if (nt) h.push('<h3>Месца на нотах</h3><div class="npin"><img src="' + esc(nt.src) + '" alt="" loading="lazy"><span style="left:' + (nt.x * 100) + '%;top:' + (nt.y * 100) + '%"></span></div><p class="hint" style="margin:4px 0 0">' + esc(r.quote || '') + '</p>');
+    else if (r.quote) h.push('<h3>Выдзелены тэкст</h3><blockquote>' + (r.context_before ? '<span class="ctx">' + esc(r.context_before) + '</span>' : '') + '<mark>' + esc(r.quote) + '</mark>' + (r.context_after ? '<span class="ctx">' + esc(r.context_after) + '</span>' : '') + '</blockquote>');
+    if (r.suggestion != null || r.quote) h.push('<h3>' + (r.quote && !nt ? 'Як павінна быць' : 'Што не так') + '</h3>' + (r.status === 'новая' || r.status === 'прынята' ? '<textarea class="sugg" rows="2">' + esc(r.suggestion || '') + '</textarea>' : '<div class="sugg com">' + esc(r.suggestion || '') + '</div>'));
     if (r.comment) h.push('<h3>Каментар</h3><div class="com">' + esc(r.comment) + '</div>');
     if (r.auto_status) h.push('<h3>Аўтаправерка' + (r.auto_at ? ' · ' + fmtDate(new Date(r.auto_at)) : '') + '</h3>' + autoBox(r));
     if (r.author_name || r.author_email) h.push('<h3>Аўтар</h3><div>' + esc(r.author_name || '') + (r.author_email ? ' <a href="mailto:' + esc(r.author_email) + '">' + esc(r.author_email) + '</a>' : '') + '</div>');
