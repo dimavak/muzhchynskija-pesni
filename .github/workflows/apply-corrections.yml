@@ -2,7 +2,8 @@
 # Патрэбна адзін раз:
 #   1) Settings → Secrets and variables → Actions → New repository secret: SUPABASE_SECRET_KEY
 #      (Supabase → Project Settings → API Keys → Secret key, пачынаецца з sb_secret_);
-#   2) Settings → Actions → General → Workflow permissions: «Allow GitHub Actions to create and approve pull requests».
+#   2) Supabase → SQL Editor: выканаць supabase/corrections-3-service-role.sql (доступ service_role да табліцы);
+#   3) Settings → Actions → General → Workflow permissions: «Allow GitHub Actions to create and approve pull requests».
 # Запусціць неадкладна: Actions → Apply corrections → Run workflow.
 name: Apply corrections
 on:
@@ -22,10 +23,10 @@ jobs:
       BRANCH: corrections/auto
       GH_TOKEN: ${{ github.token }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: main
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
       - name: Праверыць сакрэт
