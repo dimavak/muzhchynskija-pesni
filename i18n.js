@@ -60,7 +60,7 @@
     ["Выдзелены тэкст", "Zaznaczony tekst", "Selected text"],
     ["Як павінна быць", "Jak powinno być", "What it should be"],
     ["Што не так", "Co jest nie tak", "What is wrong"],
-    ["Нота прапушчана ці гучыць не так? Пазначце яе на нотах", "Brakuje nuty albo brzmi źle? Zaznacz ją na nutach", "A note missing or sounding wrong? Mark it on the score"],
+    ["Памылка ў нотах?", "Błąd w nutach?", "Wrong note?"],
     ["Месца на нотах", "Miejsce na nutach", "Place on the score"],
     ["Пазначыць месца на нотах", "Zaznacz miejsce na nutach", "Mark the place on the score"],
     ["Націсніце на ноты там, дзе памылка", "Kliknij na nutach w miejscu błędu", "Tap the score where the mistake is"],
