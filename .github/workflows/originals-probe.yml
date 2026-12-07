@@ -1,0 +1,14 @@
+name: Originals probe
+on:
+  push:
+    branches: [claude/project-thread-g2cdtu]
+    paths: [.github/workflows/originals-probe.yml]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          curl -sSL -o lud.zip https://files.knihi.com/Knihi/other/Michal_Federowski.Lud_Bialoruski_na_Rusi_Litewskiej.zip
+          ls -la lud.zip
+          unzip -l lud.zip
+          tesseract --version || true; tesseract --list-langs || true; which pdftotext mutool || true; python3 -c "import fitz" || true
