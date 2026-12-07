@@ -57,6 +57,17 @@ blockquote mark { background: var(--thread-soft); color: var(--on-soft); }
 .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
 .row .grow { flex: 1; }
 .empty { color: var(--ink-3); padding: 24px 0; text-align: center; }
+.auto { padding: 8px 12px; border-radius: 8px; background: var(--linen); font-size: 15px; }
+.auto .ab { display: inline-block; padding: 0 8px; margin-right: 6px; border-radius: 10px; font-weight: 600; font-size: 14px; background: var(--rule); }
+.auto .ab.ok { background: var(--ok); color: var(--page); } .auto .ab.no { background: var(--thread); color: var(--thread-ink); }
+.auto ul { margin: 6px 0 0; padding-left: 18px; color: var(--ink-2); } .auto q { font-family: var(--serif); }
+.ed label { display: block; margin: 14px 0 4px; font-weight: 600; }
+.ed textarea { font: 17px/1.55 var(--serif); min-height: 200px; }
+.ed .find { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ed .find input, .ed select { min-height: 36px; padding: 0 10px; border: 1px solid var(--rule-2); border-radius: 8px; background: var(--linen); }
+.ed .find input { width: 110px; }
+.diff { margin: 10px 0; padding: 0; list-style: none; } .diff li { padding: 6px 0; border-bottom: 1px solid var(--rule); font: 16px/1.5 var(--serif); white-space: pre-wrap; }
+.diff del { background: var(--thread-soft); color: var(--on-soft); } .diff ins { background: color-mix(in srgb, var(--ok) 22%, transparent); text-decoration: none; }
 .hint { color: var(--ink-3); font-size: 14.5px; margin: 0 0 16px; }
 .views { display: flex; gap: 4px; }
 .views button { min-height: 32px; padding: 0 12px; border-radius: 16px; border: 0; background: transparent; cursor: pointer; font-size: 15px; color: var(--ink-2); }
@@ -99,7 +110,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
 </style>
 </head>
 <body>
-<header><h1>Адмінка</h1><nav class="views" id="views" hidden><button data-view="corr" aria-pressed="true">Праўкі</button><button data-view="stats" aria-pressed="false">Статыстыка</button></nav><span class="grow"></span><small id="who"></small><button class="btn" id="logout" hidden>Выйсці</button></header>
+<header><h1>Адмінка</h1><nav class="views" id="views" hidden><button data-view="corr" aria-pressed="true">Праўкі</button><button data-view="edit" aria-pressed="false">Рэдагаваць</button><button data-view="stats" aria-pressed="false">Статыстыка</button></nav><span class="grow"></span><small id="who"></small><button class="btn" id="logout" hidden>Выйсці</button></header>
 <main id="app"><p class="empty">Загрузка…</p></main>
 <script src="config.js"></script>
 <script>
@@ -109,8 +120,8 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
   var SK = 'pesni.admin.session', app = document.getElementById('app');
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var KIND = { text: 'Тэкст песні', notes: 'Ноты ці мелодыя', place: 'Мясціна, павет, ад каго', translation: 'Пераклад ці надпісы', other: 'Іншае' };
-  var STATUSES = [['новая', 'Новыя'], ['прынята', 'Прынятыя'], ['выпраўлена', 'Выпраўленыя'], ['адхілена', 'Адхіленыя'], ['', 'Усе']];
-  var sess = null, tab = 'новая', rows = [], blocked = {}, view = location.hash === '#stats' ? 'stats' : 'corr';
+  var STATUSES = [['новая', 'Новыя'], ['auto', 'Аўтаправерка'], ['прынята', 'Прынятыя'], ['выпраўлена', 'Выпраўленыя'], ['адхілена', 'Адхіленыя'], ['', 'Усе']];
+  var sess = null, tab = 'новая', rows = [], blocked = {}, view = { '#stats': 'stats', '#edit': 'edit' }[location.hash] || 'corr';
 
   function load() { try { return JSON.parse(localStorage.getItem(SK)); } catch (e) { return null; } }
   function store(s) { sess = s; try { if (s) localStorage.setItem(SK, JSON.stringify(s)); else localStorage.removeItem(SK); } catch (e) {} }
@@ -178,16 +189,18 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
     api('/rest/v1/rpc/is_admin', { method: 'POST', body: {} }).then(function (ok) {
       if (!ok) { app.innerHTML = '<p class="msg">Гэты ўліковы запіс не адміністратар. Запусціце supabase/corrections-2-admin.sql пасля стварэння карыстальніка.</p>'; return; }
       document.getElementById('views').hidden = false;
-      if (view === 'stats') statsView(); else refresh();
+      if (view === 'stats') statsView(); else if (view === 'edit') editView(); else refresh();
     }).catch(fail);
   }
   function fail(err) { app.innerHTML = '<p class="msg">' + esc(err.message) + '</p>'; }
 
   function refresh() {
-    var q = '/rest/v1/corrections?select=*&order=created_at.desc&limit=300' + (tab ? '&status=eq.' + encodeURIComponent(tab) : '');
-    Promise.all([api(q), api('/rest/v1/corrections?select=status&limit=10000')]).then(function (res) {
+    var q = tab === 'auto'
+      ? '/rest/v1/corrections?select=*&auto_status=in.(' + encodeURIComponent('прынята,адхілена,адкочана') + ')&order=auto_at.desc&limit=300'
+      : '/rest/v1/corrections?select=*&order=created_at.desc&limit=300' + (tab ? '&status=eq.' + encodeURIComponent(tab) : '');
+    Promise.all([api(q), api('/rest/v1/corrections?select=status,auto_status&limit=10000')]).then(function (res) {
       rows = res[0];
-      var cnt = { '': res[1].length }; res[1].forEach(function (r) { cnt[r.status] = (cnt[r.status] || 0) + 1; });
+      var cnt = { '': res[1].length }; res[1].forEach(function (r) { cnt[r.status] = (cnt[r.status] || 0) + 1; if (r.auto_status && r.auto_status !== 'незразумела') cnt.auto = (cnt.auto || 0) + 1; });
       return api('/rest/v1/rpc/blocked_ids', { method: 'POST', body: { p_ids: rows.map(function (r) { return r.id; }) } }).then(function (ids) {
         blocked = {}; (ids || []).forEach(function (i) { blocked[i] = true; });
         draw(cnt);
@@ -203,13 +216,19 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
   function card(r) {
     var d = new Date(r.created_at), h = [];
     h.push('<article class="card" data-id="' + r.id + '"><div class="meta"><b>' + songLink(r) + '</b><span>' + esc(KIND[r.kind] || r.kind) + (r.script ? ' · ' + (r.script === 'lat' ? 'арыгінал' : 'кірыліца') : '') + (r.line_no ? ' · радок ' + r.line_no : '') + '</span>' +
-      '<span>' + fmtDate(d) + '</span><span class="st">' + esc(r.status) + '</span>' + (blocked[r.id] ? '<span class="blk">аўтар заблакаваны</span>' : '') + '<span>#' + r.id + '</span></div>');
+      '<span>' + fmtDate(d) + '</span><span class="st">' + esc(r.status) + '</span>' + (r.source === 'admin' ? '<span class="st">рэдагаванне адміна</span>' : '') + (blocked[r.id] ? '<span class="blk">аўтар заблакаваны</span>' : '') + '<span>#' + r.id + '</span></div>');
     if (r.quote) h.push('<h3>Выдзелены тэкст</h3><blockquote>' + (r.context_before ? '<span class="ctx">' + esc(r.context_before) + '</span>' : '') + '<mark>' + esc(r.quote) + '</mark>' + (r.context_after ? '<span class="ctx">' + esc(r.context_after) + '</span>' : '') + '</blockquote>');
     if (r.suggestion != null || r.quote) h.push('<h3>' + (r.quote ? 'Як павінна быць' : 'Што не так') + '</h3>' + (r.status === 'новая' || r.status === 'прынята' ? '<textarea class="sugg" rows="2">' + esc(r.suggestion || '') + '</textarea>' : '<div class="sugg com">' + esc(r.suggestion || '') + '</div>'));
     if (r.comment) h.push('<h3>Каментар</h3><div class="com">' + esc(r.comment) + '</div>');
+    if (r.auto_status) h.push('<h3>Аўтаправерка' + (r.auto_at ? ' · ' + fmtDate(new Date(r.auto_at)) : '') + '</h3>' + autoBox(r));
     if (r.author_name || r.author_email) h.push('<h3>Аўтар</h3><div>' + esc(r.author_name || '') + (r.author_email ? ' <a href="mailto:' + esc(r.author_email) + '">' + esc(r.author_email) + '</a>' : '') + '</div>');
     h.push('<h3>Нататка</h3><input class="note" value="' + esc(r.admin_note || '') + '" placeholder="для сябе">');
     var b = [];
+    if (tab === 'auto') {
+      if (r.auto_status === 'прынята' || r.auto_status === 'адхілена') b.push('<button class="btn" data-a="rollback">Адкаціць</button><span class="hint" style="margin:0">' + (r.auto_status === 'прынята' ? (r.status === 'выпраўлена' ? 'ужо на сайце: адкат дадасць зваротную праўку' : 'праўка вернецца ў «Новыя»') : 'праўка вернецца ў «Новыя»') + '</span>');
+      h.push('<div class="row">' + b.join('') + '</div></article>');
+      return h.join('');
+    }
     if (r.status === 'новая') b.push('<button class="btn ok" data-a="accept">Прыняць</button>', '<button class="btn" data-a="reject">Адхіліць</button>', '<span class="grow"></span><button class="btn" data-a="block">Заблакаваць аўтара</button>');
     if (r.status === 'прынята') b.push('<button class="btn" data-a="save">Захаваць прапанову</button>', '<button class="btn" data-a="new">Вярнуць у новыя</button>', '<button class="btn" data-a="reject">Адхіліць</button>');
     if (r.status === 'адхілена') b.push('<button class="btn" data-a="new">Вярнуць у новыя</button>' + (blocked[r.id] ? '<span class="grow"></span><button class="btn" data-a="unblock">Разблакаваць аўтара</button>' : ''));
@@ -217,8 +236,20 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
     h.push('<div class="row">' + b.join('') + '</div></article>');
     return h.join('');
   }
+  var PDF = 'https://files.knihi.com/Knihi/other/Michal_Federowski.Lud_Bialoruski_na_Rusi_Litewskiej.zip/Michal_Federowski.Lud_Bialoruski_na_Rusi_Litewskiej_';
+  var AUTO = { 'прынята': ['ok', 'прынята аўтаматычна'], 'адхілена': ['no', 'адхілена аўтаматычна'], 'незразумела': ['', 'не вырашана: глядзіце самі'], 'адкочана': ['', 'адкочана адміністратарам'] };
+  function autoBox(r) {
+    var a = AUTO[r.auto_status] || ['', r.auto_status], d = r.auto_data || {}, li = [];
+    [['abbyy', 'ABBYY (тэкст PDF)'], ['tess', 'Tesseract']].forEach(function (k) {
+      var x = d[k[0]]; if (!x) return;
+      li.push('<li>' + k[1] + ': ' + esc(x.vote || 'не знайшоў') + (x.seen ? ' · чытае <q>' + esc(x.seen) + '</q>' : '') +
+        (x.pdf_page && d.vol ? ' · <a href="' + PDF + d.vol + '.pdf#page=' + x.pdf_page + '" target="_blank" rel="noopener">старонка PDF ' + x.pdf_page + '</a>' : '') + '</li>');
+    });
+    return '<div class="auto"><span class="ab ' + a[0] + '">' + esc(a[1]) + '</span>' + esc(r.auto_note || '') + (li.length ? '<ul>' + li.join('') + '</ul>' : '') + '</div>';
+  }
   function draw(cnt) {
-    app.innerHTML = '<p class="hint">Прынятыя праўкі тэксту штодня (і па кнопцы ў GitHub Actions) трапляюць у аўтаматычны PR; пасля яго зліцця становяцца «выпраўлена». Праўкі нот і іншыя прынятыя застаюцца ў «Прынятых», іх уносіць Claude.</p>' +
+    var autoHint = '<p class="hint">Новыя праўкі тэксту штодня правяраюцца па арыгінале: тэкставым пласце PDF (ABBYY) і Tesseract. Калі арыгінал пацвярджае прапанову, праўка прымаецца сама; калі абодва прачытанні за цяперашні тэкст, адхіляецца. Тут усё, што вырашана аўтаматычна; кожнае рашэнне можна адкаціць. Незразумелыя застаюцца ў «Новых» з тлумачэннем.</p>';
+    app.innerHTML = (tab === 'auto' ? autoHint : '') + '<p class="hint">Прынятыя праўкі тэксту штодня (і па кнопцы ў GitHub Actions) трапляюць у аўтаматычны PR; пасля яго зліцця становяцца «выпраўлена». Праўкі нот і іншыя прынятыя застаюцца ў «Прынятых», іх уносіць Claude.</p>' +
       '<div class="tabs">' + STATUSES.map(function (s) { return '<button data-tab="' + s[0] + '" aria-pressed="' + (tab === s[0]) + '">' + s[1] + '<span class="n">' + (cnt[s[0]] || 0) + '</span></button>'; }).join('') + '</div>' +
       (rows.length ? rows.map(card).join('') : '<p class="empty">Тут пуста.</p>');
   }
@@ -335,6 +366,133 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
     }).catch(function () { el.innerHTML = '<p class="empty">Не атрымалася загрузіць мапу.</p>'; });
   }
 
+  // =====================================================================
+  //  Рэдагаванне тэксту песні: змены ідуць праз admin_edit() у той жа PR, што і праўкі
+  // =====================================================================
+  var ED = { id: '', section: 'main', song: null, cyr: null, lat: null }, SRC = {};
+  var FILES = { main: { songs: ['data.js', 'data-all.js'], lat: ['texts-lat.js', 'texts-lat-all.js'] }, '18': { songs: ['data-18.js', 'data-18-all.js'], lat: ['texts-lat-18.js', 'texts-lat-18-all.js'] } };
+  function getText(f) { return SRC[f] || (SRC[f] = fetch(f, { cache: 'no-cache' }).then(function (r) { if (!r.ok) throw new Error(f + ': ' + r.status); return r.text(); })); }
+  function findSong(section, id) {
+    var F = FILES[section];
+    return Promise.all(F.songs.map(getText).concat(F.lat.map(getText))).then(function (tx) {
+      var song = null, lat = null;
+      tx.slice(0, F.songs.length).forEach(function (t) {
+        if (song) return;
+        t.split('\n').forEach(function (line) {
+          var m = !song && /^window\.SONGS(?:_ALL)? = (\[.*\]);$/.exec(line);
+          if (m) song = JSON.parse(m[1]).filter(function (x) { return String(x.id) === id; })[0] || null;
+        });
+      });
+      tx.slice(F.songs.length).forEach(function (t) {
+        if (lat) return;
+        t.split('\n').forEach(function (line) {
+          if (lat || line.indexOf('window.SONGS_LAT') !== 0) return;
+          var o = JSON.parse(line.slice(line.indexOf('{"'), line.lastIndexOf('}') + 1));
+          if (o[id]) lat = o[id];
+        });
+      });
+      return { song: song, lat: lat };
+    });
+  }
+  // лінейны дыф па радках (НАП); вяртае групы змененых радкоў [i0, i1) старых і [j0, j1) новых
+  function lineGroups(a, b) {
+    var n = a.length, m = b.length, L = [], i, j;
+    for (i = 0; i <= n; i++) { L.push(new Array(m + 1).fill(0)); }
+    for (i = n - 1; i >= 0; i--) for (j = m - 1; j >= 0; j--) L[i][j] = a[i] === b[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+    var g = [], cur = null; i = 0; j = 0;
+    while (i < n || j < m) {
+      if (i < n && j < m && a[i] === b[j]) { if (cur) { g.push(cur); cur = null; } i++; j++; continue; }
+      if (!cur) cur = { i0: i, i1: i, j0: j, j1: j };
+      if (j < m && (i >= n || L[i][j + 1] >= L[i + 1][j])) { j++; cur.j1 = j; } else { i++; cur.i1 = i; }
+    }
+    if (cur) g.push(cur);
+    return g;
+  }
+  // змены тэксту як праўкі: выдзелены кавалак (цэлыя словы) + кантэкст да 80 знакаў, не заходзячы на суседнюю змену
+  function hunks(oldLines, newLines) {
+    var g = lineGroups(oldLines, newLines), out = [];
+    // устаўка або выдаленне цэлых радкоў: прыхапіць суседні радок, каб і выдзелены кавалак, і прапанова былі непустыя
+    g.forEach(function (x) { if (x.i0 === x.i1 || x.j0 === x.j1) { if (x.i0 > 0 && x.j0 > 0) { x.i0--; x.j0--; } else { x.i1++; x.j1++; } } });
+    // блізкія групы (праз адзін радок) аб'ядноўваем
+    var merged = [];
+    g.forEach(function (x) { var p = merged[merged.length - 1]; if (p && x.i0 - p.i1 <= 1) { p.i1 = Math.max(p.i1, x.i1); p.j1 = Math.max(p.j1, x.j1); } else merged.push(x); });
+    var full = oldLines.join('\n'), off = function (k) { return oldLines.slice(0, k).join('\n').length + (k ? 1 : 0); };
+    merged.forEach(function (x) {
+      var o = oldLines.slice(x.i0, x.i1).join('\n'), nw = newLines.slice(x.j0, x.j1).join('\n'), p = 0, q = 0;
+      while (p < o.length && p < nw.length && o[p] === nw[p]) p++;
+      while (q < o.length - p && q < nw.length - p && o[o.length - 1 - q] === nw[nw.length - 1 - q]) q++;
+      if (p === o.length && p === nw.length) return;
+      while (p > 0 && !/\s/.test(o[p - 1])) p--;
+      while (q > 0 && !/\s/.test(o[o.length - q])) q--;
+      if (o.length - q <= p) { p = 0; q = 0; }
+      var start = off(x.i0) + p, end = off(x.i0) + o.length - q;
+      out.push({ start: start, end: end, quote: full.slice(start, end), suggestion: nw.slice(p, nw.length - q), line_no: x.i0 + 1 + (o.slice(0, p).match(/\n/g) || []).length });
+    });
+    out.forEach(function (h, k) {
+      var lo = k ? out[k - 1].end : 0, hi = k < out.length - 1 ? out[k + 1].start : full.length;
+      h.context_before = full.slice(Math.max(lo, h.start - 80), h.start);
+      h.context_after = full.slice(h.end, Math.min(hi, h.end + 80));
+    });
+    return out;
+  }
+  function editView() {
+    app.innerHTML = '<div class="ed"><p class="hint">Адкрыйце песню па нумары, выпраўце тэкст і захавайце. Змены, як і прынятыя праўкі, трапяць у PR «Праўкі з сайта» пры наступным запуску (штодня раніцай, або Actions → Apply corrections → Run workflow) і з’явяцца на сайце пасля яго зліцця.</p>' +
+      '<form class="find" id="edf"><input id="edn" placeholder="№ песні" value="' + esc(ED.id) + '" required><select id="eds"><option value="main">асноўны каталог</option><option value="18"' + (ED.section === '18' ? ' selected' : '') + '>18+</option></select><button class="btn primary">Адкрыць</button></form><div id="edb"></div></div>';
+    document.getElementById('edf').addEventListener('submit', function (e) {
+      e.preventDefault();
+      ED.id = document.getElementById('edn').value.trim().replace(/^№\s*/, ''); ED.section = document.getElementById('eds').value;
+      openSong();
+    });
+    if (ED.id) openSong();
+  }
+  function openSong() {
+    var box = document.getElementById('edb'); box.innerHTML = '<p class="empty">Загрузка…</p>';
+    findSong(ED.section, ED.id).then(function (r) {
+      if (!r.song) { box.innerHTML = '<p class="msg">Песні № ' + esc(ED.id) + ' у гэтым каталогу няма.</p>'; return; }
+      ED.song = r.song; ED.cyr = (r.song.cyr || []).slice(); ED.lat = r.lat ? r.lat.slice() : null;
+      return api('/rest/v1/corrections?select=id,script,quote,suggestion,source&status=eq.' + encodeURIComponent('прынята') + '&song_id=eq.' + encodeURIComponent(ED.id) + '&section=eq.' + ED.section).then(function (pend) {
+        var rowsN = function (a) { return Math.min(40, Math.max(6, a.length + 2)); };
+        box.innerHTML = '<h2 style="font:700 20px/1.3 var(--serif);margin:18px 0 0">№ ' + esc(ED.id) + ' · ' + esc(r.song.title || '') + ' <a style="font-size:15px" href="index.html?' + (ED.section === '18' ? 'r=18&' : '') + 'k=all#' + encodeURIComponent(ED.id) + '" target="_blank" rel="noopener">на сайце</a></h2>' +
+          (pend.length ? '<p class="msg">Для гэтай песні ўжо ёсць ' + pend.length + ' прынятыя, але яшчэ не злітыя праўкі. Тут паказаны тэкст, які цяпер на сайце; праўкі не згубяцца, калі не правіць тыя ж словы.</p>' : '') +
+          '<label for="edc">Кірыліца</label><textarea id="edc" rows="' + rowsN(ED.cyr) + '">' + esc(ED.cyr.join('\n')) + '</textarea>' +
+          (ED.lat ? '<label for="edl">Арыгінал (лацінка)</label><textarea id="edl" rows="' + rowsN(ED.lat) + '">' + esc(ED.lat.join('\n')) + '</textarea>' : '<p class="hint">Арыгінальнага запісу лацінкай для гэтай песні няма.</p>') +
+          '<label for="edn2">Нататка (неабавязкова)</label><input class="note" id="edn2" placeholder="напрыклад: звераў з канвертам кнігі">' +
+          '<div class="row"><button class="btn" id="edp" type="button">Праглядзець змены</button><button class="btn primary" id="edsv" type="button" disabled>Захаваць</button><span class="grow"></span></div><div id="edd"></div>';
+        document.getElementById('edp').addEventListener('click', preview);
+        document.getElementById('edsv').addEventListener('click', saveEdits);
+        ['edc', 'edl'].forEach(function (k) { var t = document.getElementById(k); if (t) t.addEventListener('input', function () { document.getElementById('edsv').disabled = true; document.getElementById('edd').innerHTML = ''; }); });
+      });
+    }).catch(function (err) { box.innerHTML = '<p class="msg">' + esc(err.message) + '</p>'; });
+  }
+  function collect() {
+    var list = [], clean = function (t) { return t.replace(/\r/g, '').replace(/[ \t]+$/gm, '').replace(/\n+$/, '').split('\n'); };
+    var c = document.getElementById('edc'), l = document.getElementById('edl');
+    hunks(ED.cyr, clean(c.value)).forEach(function (h) { h.script = 'cyr'; list.push(h); });
+    if (l && ED.lat) hunks(ED.lat, clean(l.value)).forEach(function (h) { h.script = 'lat'; list.push(h); });
+    return list;
+  }
+  function preview() {
+    var list = collect(), d = document.getElementById('edd'), bad = list.filter(function (h) { return h.quote.length > 1000 || h.suggestion.length > 2000; });
+    if (!list.length) { d.innerHTML = '<p class="msg">Змен няма.</p>'; return; }
+    d.innerHTML = '<h3>Будзе ўнесена змен: ' + list.length + '</h3><ul class="diff">' + list.map(function (h) {
+      return '<li><small>' + (h.script === 'lat' ? 'лацінка' : 'кірыліца') + ', радок ' + h.line_no + ':</small> <del>' + esc(h.quote) + '</del> → <ins>' + esc(h.suggestion) + '</ins></li>';
+    }).join('') + '</ul>' + (bad.length ? '<p class="msg">Адна змена занадта вялікая (больш за 1000 знакаў). Захавайце яе часткамі.</p>' : '');
+    document.getElementById('edsv').disabled = !!bad.length;
+  }
+  function saveEdits() {
+    var list = collect(), b = document.getElementById('edsv'), note = document.getElementById('edn2').value.trim();
+    if (!list.length) return;
+    b.disabled = true;
+    list.reduce(function (pr, h) {
+      return pr.then(function () {
+        return api('/rest/v1/rpc/admin_edit', { method: 'POST', body: { p: { song_id: ED.id, section: ED.section, script: h.script, line_no: h.line_no, quote: h.quote, suggestion: h.suggestion,
+          context_before: h.context_before, context_after: h.context_after, admin_note: note } } });
+      });
+    }, Promise.resolve()).then(function () {
+      document.getElementById('edd').innerHTML = '<p class="msg">Захавана змен: ' + list.length + '. Яны ў «Прынятых» і трапяць у наступны PR «Праўкі з сайта».</p>';
+    }).catch(function (err) { b.disabled = false; alert(err.message); });
+  }
+
   function patch(id, body) { return api('/rest/v1/corrections?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: body }); }
   app.addEventListener('click', function (e) {
     var t = e.target.closest('[data-tab]'); if (t) { tab = t.getAttribute('data-tab'); refresh(); return; }
@@ -349,6 +507,15 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
     else if (a === 'reject') { body.status = 'адхілена'; p = patch(id, body); }
     else if (a === 'new') { body.status = 'новая'; p = patch(id, body); }
     else if (a === 'save') p = patch(id, body);
+    else if (a === 'rollback') {
+      var r = rows.filter(function (x) { return x.id === id; })[0];
+      if (r.auto_status === 'прынята' && r.status === 'выпраўлена') {
+        if (!confirm('Праўка ўжо на сайце. Дадаць зваротную праўку (вярнуць «' + r.quote + '»)?')) return;
+        p = api('/rest/v1/rpc/admin_edit', { method: 'POST', body: { p: { song_id: r.song_id, section: r.section, script: r.script, line_no: r.line_no, quote: r.suggestion, suggestion: r.quote,
+          context_before: r.context_before, context_after: r.context_after, admin_note: 'адкат аўтапраўкі #' + r.id } } })
+          .then(function () { return patch(id, { status: 'адхілена', auto_status: 'адкочана' }); });
+      } else p = patch(id, { status: 'новая', auto_status: 'адкочана' });
+    }
     else if (a === 'block') { if (!confirm('Адхіліць усе новыя праўкі гэтага аўтара і ігнараваць наступныя з яго адраса?')) return; p = api('/rest/v1/rpc/block_author', { method: 'POST', body: { p_id: id } }); }
     else if (a === 'unblock') p = api('/rest/v1/rpc/unblock_author', { method: 'POST', body: { p_id: id } });
     b.disabled = true;
@@ -367,8 +534,8 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
     var b = e.target.closest('[data-view]'); if (!b) return;
     view = b.getAttribute('data-view');
     [].forEach.call(this.querySelectorAll('button'), function (x) { x.setAttribute('aria-pressed', x === b); });
-    history.replaceState(null, '', location.pathname + (view === 'stats' ? '#stats' : ''));
-    if (view === 'stats') statsView(); else refresh();
+    history.replaceState(null, '', location.pathname + (view === 'corr' ? '' : '#' + view));
+    if (view === 'stats') statsView(); else if (view === 'edit') editView(); else refresh();
   });
   render();
 })();

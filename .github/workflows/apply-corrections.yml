@@ -1,8 +1,10 @@
-# Штодня ўносіць прынятыя ў адмінцы праўкі тэксту і адкрывае (або абнаўляе) адзін PR «Праўкі з сайта».
+# Штодня правярае новыя праўкі па арыгінале (scripts/check-corrections.py), уносіць прынятыя (аўтаматычна,
+# у адмінцы або рэдагаваннем адміна) і адкрывае (або абнаўляе) адзін PR «Праўкі з сайта».
 # Патрэбна адзін раз:
 #   1) Settings → Secrets and variables → Actions → New repository secret: SUPABASE_SECRET_KEY
 #      (Supabase → Project Settings → API Keys → Secret key, пачынаецца з sb_secret_);
-#   2) Supabase → SQL Editor: выканаць supabase/corrections-3-service-role.sql (доступ service_role да табліцы);
+#   2) Supabase → SQL Editor: выканаць supabase/corrections-3-service-role.sql (доступ service_role да табліцы)
+#      і supabase/corrections-4-auto.sql (аўтаправерка і рэдагаванне ў адмінцы);
 #   3) Settings → Actions → General → Workflow permissions: «Allow GitHub Actions to create and approve pull requests».
 # Запусціць неадкладна: Actions → Apply corrections → Run workflow.
 name: Apply corrections
@@ -34,6 +36,17 @@ jobs:
           SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
         run: |
           if [ -z "$SUPABASE_SECRET_KEY" ]; then echo "::warning::Сакрэт SUPABASE_SECRET_KEY не зададзены, прапускаю"; echo "skip=1" >> "$GITHUB_ENV"; fi
+      - uses: actions/setup-python@v6
+        if: env.skip != '1'
+        with:
+          python-version: '3.13'
+      - name: Аўтаправерка новых правак па арыгінале
+        if: env.skip != '1'
+        env:
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+        run: |
+          pip install -q rapidfuzz
+          python3 scripts/check-corrections.py
       - name: Унесці праўкі
         if: env.skip != '1'
         id: apply
