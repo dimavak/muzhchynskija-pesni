@@ -1,4 +1,4 @@
-// Уносіць прынятыя праўкі тэксту з Supabase у data*.js / texts-lat*.js.
+// Уносіць прынятыя праўкі тэксту з Supabase у data*.js / texts-lat*.js, а праўкі нот з адмінкі — у melodies*.js.
 // Запускаецца з GitHub Actions (.github/workflows/apply-corrections.yml), можна і рукамі:
 //   SUPABASE_SECRET_KEY=... node scripts/apply-corrections.mjs [--dry]
 // Без ключа можна праверыць на файле:  node scripts/apply-corrections.mjs --input rows.json --dry
@@ -8,6 +8,8 @@
 //     бо на сайце іх можна схаваць); калі месца адно, замяняе выдзеленае на прапанову;
 //   * калі на гэтым месцы ўжо стаіць прапанова (PR злілі), ставіць праўцы статус «выпраўлена»;
 //   * інакш пакідае «прынята» і піша прычыну ў нататку: такія праўкі ўносіць чалавек.
+// Праўка нот (слупок melody: { img, hash, ev, seq }) замяняе ноты выявы ва ўсіх melodies*.js, дзе яна ёсць,
+// калі там яшчэ тыя ноты, ад якіх адштурхоўваўся адмін (hash); калі там ужо новыя — «выпраўлена».
 // Справаздача ідзе ў corrections-report.md (з яе бярэцца апісанне PR).
 
 import fs from 'node:fs';
@@ -97,6 +99,45 @@ function findLat(section, id) {
   return null;
 }
 
+// ---------- ноты: melodies.js і melodies-all.js, кожны — адзін радок «window.MELODIES… = {...};» ----------
+// Адбітак нот — той жа, што лічыць адмінка (admin.html, melHash).
+function melHash(ev) {
+  const s = JSON.stringify(ev);
+  let h = 5381;
+  for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+  return h.toString(16) + '.' + s.length;
+}
+const MEL_FILES = ['melodies.js', 'melodies-all.js'];
+// кавалак радка з запісам адной выявы: ад «"key":{» да яго закрывальнай «}»
+function melEntry(name, key) {
+  const f = file(name);
+  const line = f.lines[0] || '';
+  const k = JSON.stringify(key) + ':{';
+  const at = line.indexOf(k);
+  if (at < 0) return null;
+  let j = at + k.length - 1, depth = 0;
+  for (; j < line.length; j++) { const c = line[j]; if (c === '{' || c === '[') depth++; else if (c === '}' || c === ']') { depth--; if (!depth) break; } }
+  const start = at + k.length - 1, end = j + 1;
+  return { f, start, end, obj: JSON.parse(line.slice(start, end)) };
+}
+function applyMelody(c, tag) {
+  const m = c.melody;
+  const hits = MEL_FILES.map((n) => melEntry(n, m.img)).filter(Boolean);
+  if (!hits.length) return { skip: 'выява ' + m.img + ' не знойдзена ў melodies*.js' };
+  const target = JSON.stringify(m.ev);
+  if (hits.every((h) => JSON.stringify(h.obj.ev) === target && JSON.stringify(h.obj.seq || null) === JSON.stringify(m.seq || null))) return { done: true };
+  if (hits.some((h) => melHash(h.obj.ev) !== m.hash)) return { skip: 'ноты ' + m.img + ' змяніліся пасля праўкі, адкрыйце і захавайце іх у адмінцы яшчэ раз' };
+  const n0 = hits[0].obj.ev.length;
+  for (const h of hits) {
+    const o = { ...h.obj, ev: m.ev };
+    if (m.seq) o.seq = m.seq; else delete o.seq;
+    const line = h.f.lines[0];
+    h.f.lines[0] = line.slice(0, h.start) + JSON.stringify(o) + line.slice(h.end);
+    h.f.dirty = true;
+  }
+  return { before: `${m.img}: ${n0} нот`, after: `${m.ev.length} нот${c.suggestion ? ' · ' + c.suggestion : ''}` };
+}
+
 // ---------- пошук без уліку націскаў ----------
 const strip = (ch) => ch.normalize('NFD').replace(/[̀́]/g, '').replace(/ /g, ' ');
 function normMap(s) {
@@ -153,6 +194,13 @@ const rows = await fetchAccepted();
 const applied = [], done = [], skipped = [];
 for (const c of rows) {
   const tag = `#${c.id} · № ${c.song_id}${c.section === '18' ? ' (18+)' : ''}${c.source === 'admin' ? ' · адмін' : c.auto_status === 'прынята' ? ' · аўтаправерка' : ''}`;
+  if (c.melody && c.melody.img) {
+    const r = applyMelody(c, tag);
+    if (r.done) done.push({ c, tag });
+    else if (r.skip) skipped.push({ c, tag, why: r.skip });
+    else applied.push({ c, tag, before: r.before, after: r.after, how: 'ноты', notes: true });
+    continue;
+  }
   if (!c.quote || !c.suggestion || !c.script) { skipped.push({ c, tag, why: c.kind === 'notes' ? 'праўка нот' : 'няма выдзеленага тэксту або прапановы' }); continue; }
   const song = findSong(c.section, c.song_id);
   if (!song) { skipped.push({ c, tag, why: 'песня не знойдзена' }); continue; }
@@ -194,11 +242,11 @@ for (const d of done) await update(d.c.id, { status: 'выпраўлена' });
 for (const s of skipped) { const note = 'аўта: ' + s.why; if (!(s.c.admin_note || '').includes(note)) await update(s.c.id, { admin_note: s.c.admin_note ? s.c.admin_note + ' · ' + note : note }); }
 
 const md = [];
-md.push('Прынятыя праўкі тэксту з сайта, унесеныя аўтаматычна (`scripts/apply-corrections.mjs`).', '');
+md.push('Прынятыя праўкі тэксту і нот з сайта, унесеныя аўтаматычна (`scripts/apply-corrections.mjs`).', '');
 md.push(`Унесена: **${applied.length}**. Ужо былі ў тэксце (пазначаныя «выпраўлена»): ${done.length}. Трэба ўнесці рукамі: ${skipped.length}.`, '');
 if (applied.length) {
   md.push('| Праўка | Было | Стала |', '|---|---|---|');
-  for (const a of applied) md.push(`| ${a.tag} ${a.c.script === 'lat' ? 'лац.' : 'кір.'} | ${a.before.replace(/\|/g, '\\|')} | ${a.after.replace(/\|/g, '\\|')} |`);
+  for (const a of applied) md.push(`| ${a.tag} ${a.notes ? 'ноты' : a.c.script === 'lat' ? 'лац.' : 'кір.'} | ${a.before.replace(/\|/g, '\\|')} | ${a.after.replace(/\|/g, '\\|')} |`);
   md.push('', 'Праверце націскі: калі на сайце націскі былі схаваныя, прапанова можа быць без іх.', '');
 }
 if (skipped.length) {
@@ -206,6 +254,7 @@ if (skipped.length) {
   for (const s of skipped) md.push(`- ${s.tag}: ${s.why}. «${(s.c.quote || s.c.comment || '').slice(0, 80)}» → «${(s.c.suggestion || '').slice(0, 80)}»`);
   md.push('');
 }
+if (applied.some((a) => a.notes)) md.push('Ноты можна праслухаць на сайце пасля зліцця; змены зроблены ў адмінцы.', '');
 md.push('Пасля зліцця гэтыя праўкі наступным запускам атрымаюць статус «выпраўлена».');
 fs.writeFileSync(path.join(ROOT, 'corrections-report.md'), md.join('\n') + '\n');
 console.log(md.join('\n'));
