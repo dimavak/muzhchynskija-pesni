@@ -41,7 +41,7 @@
   --page: #ffffff; --linen: #f4f2ef; --linen-2: #ebe7e3; --paper: #ffffff;
   --ink: #1c1918; --ink-2: #5d5552; --ink-3: #736965; --rule: #e3ddd8; --rule-2: #cfc6c0;
   --ref: #b0141e; --thread: #b0141e; --thread-ink: #ffffff; --thread-soft: #fbe5e4; --thread-wash: #fdf2f1; --on-soft: #6f0b12;
-  --btn: #9c4a4b; --btn-ink: #ffffff; --mark: #b9a79c;   /* buttons: the crimson, calmed down; bars and dots */
+  --btn: #ab3a3e; --btn-ink: #ffffff; --mark: #b9a79c;   /* buttons: the crimson, calmed down; bars and dots */
   --ornament: #b0141e; --ornament-2: #1c1918;
   --hover: rgba(176, 20, 30, .06); --press: rgba(176, 20, 30, .12);
   --cursor: #c8102e; --cursor-band: rgba(200, 16, 46, .10); --own: #2e7d32;
@@ -55,7 +55,7 @@
   :root:not([data-theme="light"]) {
     --page: #151213; --linen: #1c1819; --linen-2: #262021; --paper: #f6f1ec;
     --ink: #eee6e2; --ink-2: #bdb2ad; --ink-3: #958985; --rule: #332b2b; --rule-2: #463c3b;
-    --ref: #ff8f93; --thread: #ff8f93; --thread-ink: #3b0006; --thread-soft: #4a1d20; --thread-wash: #241a1b; --on-soft: #ffd9d8; --btn: #a65a59; --mark: #7d6d66;
+    --ref: #ff8f93; --thread: #ff8f93; --thread-ink: #3b0006; --thread-soft: #4a1d20; --thread-wash: #241a1b; --on-soft: #ffd9d8; --btn: #b64c4e; --mark: #7d6d66;
     --ornament: #c3313b; --ornament-2: #eee6e2;
     --hover: rgba(255, 143, 147, .08); --press: rgba(255, 143, 147, .14);
     --cursor: #c8102e; --cursor-band: rgba(200, 16, 46, .12); --own: #7fcf8c;
@@ -66,7 +66,7 @@
 :root[data-theme="dark"] {
   --page: #151213; --linen: #1c1819; --linen-2: #262021; --paper: #f6f1ec;
   --ink: #eee6e2; --ink-2: #bdb2ad; --ink-3: #958985; --rule: #332b2b; --rule-2: #463c3b;
-  --ref: #ff8f93; --thread: #ff8f93; --thread-ink: #3b0006; --thread-soft: #4a1d20; --thread-wash: #241a1b; --on-soft: #ffd9d8; --btn: #a65a59; --mark: #7d6d66;
+  --ref: #ff8f93; --thread: #ff8f93; --thread-ink: #3b0006; --thread-soft: #4a1d20; --thread-wash: #241a1b; --on-soft: #ffd9d8; --btn: #b64c4e; --mark: #7d6d66;
   --ornament: #c3313b; --ornament-2: #eee6e2;
   --hover: rgba(255, 143, 147, .08); --press: rgba(255, 143, 147, .14);
   --cursor: #c8102e; --cursor-band: rgba(200, 16, 46, .12);
@@ -135,9 +135,9 @@ h1, h2, h3 { text-wrap: balance; }
 .rail { background: var(--linen); border-right: 1px solid var(--rule); min-height: 0; display: flex; flex-direction: column; }
 .rail-scroll { overflow-y: auto; overscroll-behavior: contain; flex: 1; scrollbar-color: var(--rule-2) transparent; scrollbar-width: thin; }
 /* catalogue switch: men's songs (red) or all songs (blue); the whole accent colour follows the catalogue */
-:root.cat-men { --cursor: #1d4f91; --cursor-band: rgba(29, 79, 145, .14); --thread: #1d4f91; --thread-soft: #e1eaf6; --thread-wash: #f1f5fb; --on-soft: #0c2a52; --btn: #4b6a93; --ornament: #1d4f91; --hover: rgba(29, 79, 145, .07); --press: rgba(29, 79, 145, .13); }
-:root.cat-men[data-theme="dark"] { --cursor: #8fb6ff; --cursor-band: rgba(143, 182, 255, .18); --thread: #8fb6ff; --thread-ink: #071a3a; --thread-soft: #1c2a44; --thread-wash: #161c27; --on-soft: #d6e4ff; --btn: #5876a0; --ornament: #4f7fd0; --hover: rgba(143, 182, 255, .08); --press: rgba(143, 182, 255, .14); }
-@media (prefers-color-scheme: dark) { :root.cat-men:not([data-theme="light"]) { --cursor: #8fb6ff; --cursor-band: rgba(143, 182, 255, .18); --thread: #8fb6ff; --thread-ink: #071a3a; --thread-soft: #1c2a44; --thread-wash: #161c27; --on-soft: #d6e4ff; --btn: #5876a0; --ornament: #4f7fd0; --hover: rgba(143, 182, 255, .08); --press: rgba(143, 182, 255, .14); } }
+:root.cat-men { --cursor: #1d4f91; --cursor-band: rgba(29, 79, 145, .14); --thread: #1d4f91; --thread-soft: #e1eaf6; --thread-wash: #f1f5fb; --on-soft: #0c2a52; --btn: #3a639f; --ornament: #1d4f91; --hover: rgba(29, 79, 145, .07); --press: rgba(29, 79, 145, .13); }
+:root.cat-men[data-theme="dark"] { --cursor: #8fb6ff; --cursor-band: rgba(143, 182, 255, .18); --thread: #8fb6ff; --thread-ink: #071a3a; --thread-soft: #1c2a44; --thread-wash: #161c27; --on-soft: #d6e4ff; --btn: #4a74b4; --ornament: #4f7fd0; --hover: rgba(143, 182, 255, .08); --press: rgba(143, 182, 255, .14); }
+@media (prefers-color-scheme: dark) { :root.cat-men:not([data-theme="light"]) { --cursor: #8fb6ff; --cursor-band: rgba(143, 182, 255, .18); --thread: #8fb6ff; --thread-ink: #071a3a; --thread-soft: #1c2a44; --thread-wash: #161c27; --on-soft: #d6e4ff; --btn: #4a74b4; --ornament: #4f7fd0; --hover: rgba(143, 182, 255, .08); --press: rgba(143, 182, 255, .14); } }
 .catsw { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
 /* a visible title, so the two buttons read as two catalogues, not as one more filter */
 .catsw-lbl { grid-column: 1 / -1; margin: 0 2px; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
@@ -607,20 +607,11 @@ dialog.ph-box .ph-prev svg { transform: rotate(180deg); }
 .sec-title h2 { margin: 0; font: 700 clamp(26px, 3vw, 34px)/1.15 var(--serif); }
 .sec-title a { font-weight: 500; white-space: nowrap; }
 .home .eyebrow { font: 500 13px/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 6px; }
-.places { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; }
 .music.collector img { aspect-ratio: 3 / 4; object-position: 50% 30%; max-height: 620px; }
 .music.melody { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); }
 .music.melody img { aspect-ratio: auto; object-fit: contain; max-height: 560px; background: var(--linen-2); padding: 18px; box-sizing: border-box; }
 .music.collector { grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); }
-.place { display: flex; flex-direction: column; justify-content: flex-start; align-items: stretch; border: 0; padding: 0; background: none; text-align: left; color: var(--ink); cursor: pointer; font: inherit; }
-a.place { text-decoration: none; }
 .home .ph-credit { font-size: 13px; color: var(--ink-3); margin: 10px 0 0; }
-.place figure { margin: 0 0 12px; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 14px; background: var(--linen-2); }
-.place img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
-.place:hover img { transform: scale(1.04); }
-.place b { display: block; font: 700 22px/1.2 var(--serif); }
-.place span { display: block; color: var(--ink-2); font-size: 15px; margin-top: 2px; }
-.place small { display: block; color: var(--ink-3); font-size: 13px; margin-top: 6px; }
 .music { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: clamp(22px, 4vw, 56px); align-items: center; margin: 64px 0 20px; }
 .music figure { margin: 0; border-radius: 16px; overflow: hidden; position: relative; }
 .music img { width: 100%; display: block; aspect-ratio: 1 / 1; object-fit: cover; object-position: 50% 40%; }
@@ -672,7 +663,6 @@ a.place { text-decoration: none; }
 @media (hover: none) { .people-row .icon-btn { display: none; } }
 .people-h { font: 700 24px/1.2 var(--serif); margin: 44px 0 8px; }
 .home .people-note { font: 400 18px/1.6 var(--serif); color: var(--ink-2); margin: 0 0 16px; max-width: 46em; }
-.places.after-cats { margin-top: 18px; }
 .actions + .music.collector { margin-top: 24px; }
 .people img { width: auto; max-width: none; height: var(--h); border-radius: 14px; display: block; }
 .people figure { flex: none; width: min-content; margin: 0; }
@@ -696,8 +686,6 @@ a.place { text-decoration: none; }
   .hero-ph.split .hero-in { padding: 6px 20px 30px; margin-top: -10px; position: relative; z-index: 2; }
   .ph-cap { display: none; }
   .home .hero-ph.split .ph-cap { display: block; top: 10px; right: 10px; font-size: 12px; }
-  .places { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 14px; }
-  .place b { font-size: 19px; }
   .music.collector, .music.melody { grid-template-columns: 1fr; }
   .melody figure { order: -1; }
 }
@@ -982,9 +970,7 @@ a.place { text-decoration: none; }
   .hero-ph.split figure, .hero-ph.split.wide figure { align-self: center; height: auto; margin: 32px clamp(16px, 3vw, 40px) 32px 0; border-radius: 24px; }
   .home .hero-ph.split .ph-cap { top: auto; right: 12px; bottom: 12px; padding: 5px 11px; border-radius: 12px; background: rgba(30, 26, 26, .62); font-size: 12px; }
   .home-search, .hero-ph.split .home-search { border: 0; border-radius: 16px; background: var(--track); color: var(--ink-3); box-shadow: none; }
-  .place figure, .music figure, .people img, .informants .pair img { border-radius: 20px; }
-  .place b { font: 600 17px/1.25 var(--sans); letter-spacing: -.015em; }
-  .place span { font-size: 14.5px; }
+  .music figure, .people img, .informants .pair img { border-radius: 20px; }
   .tl { margin-left: 0; border: 0; padding: 22px 24px; border-radius: 26px; background: var(--card); box-shadow: var(--lift); }
   .tl li { padding: 0 0 24px; }
   .tl b { font-size: 16px; font-weight: 600; letter-spacing: 0; }
@@ -2184,29 +2170,7 @@ a.place { text-decoration: none; }
     return Object.keys(c).sort(function (a, b) { return (a === NO_REGION) - (b === NO_REGION) || c[b] - c[a]; }).map(function (k) { return [k, c[k]]; });
   }
   function renderIntro() {
-    // home place cards: [image, name, povet, caption, 'region' (filter by povet) | 'place' (marker on the map), image style]
-    var PLACE_CARDS = [
-      ['vaukavysk-1919', 'Ваўкавыск', 'Ваўкавыскі павет', 'Паштоўка, 1919', 'region'],
-      ['svislach', 'Свіслач', 'Ваўкавыскі павет', 'Касцёл. Паштоўка паводле малюнка Н. Орды', 'place'],
-      ['bierastavica', 'Вялікая Бераставіца', 'Ваўкавыскі павет', 'Стары касцёл, 1920', 'place'],
-      ['dziatlava', 'Дзятлава', 'Слонімскі павет', 'Касцёл, 1920-я', 'place', 'object-position:50% 12%'],
-      ['slonim-vulica', 'Слонім', 'Слонімскі павет', 'Цэнтр горада, каля 1915', 'region'],
-      ['zavosse', 'Завоссе', 'Навагрудскі павет', 'Свіронак. Паштоўка, да 1905', 'place'],
-      ['navahrudak-rynak', 'Навагрудак', 'Навагрудскі павет', 'Рынак, каля 1915', 'region'],
-      ['lida-kirmash', 'Ліда', 'Лідскі павет', 'Кірмаш на рынку, да 1918', 'region']
-    ];
     var SPh = (ADULT ? window.SONG_PLACES_18 : window.SONG_PLACES) || {}, PLh = window.PLACES || {};
-    var placeCard = function (c) {
-      var keys = Object.keys(PLh).filter(function (k) { return PLh[k].be === c[1]; });
-      var nm = keys.length ? placeName(PLh[keys[0]]) : LANG === 'en' ? latn(c[1]) : t(c[1]);
-      var fig = '<figure><img src="img/' + c[0] + '.jpg" alt="" loading="lazy"' + (c[5] ? ' style="' + c[5] + '"' : '') + '></figure><b>' + esc(nm) + '</b>';
-      if (c[4] === 'place') {
-        var n = SONGS.filter(function (s) { return (SPh[s.id] || []).some(function (k) { return keys.indexOf(k) >= 0; }); }).length;
-        return '<a class="place" href="#map' + (keys.length ? '/' + encodeURIComponent(keys[0]) : '') + '">' + fig + '<span>' + t(c[2]) + (n ? ' · ' + n + ' ' + songsWord(n) : '') + '</span><small>' + t(c[3]) + '</small></a>';
-      }
-      var r = c[2].replace(' павет', ' пав.');
-      return '<button class="place" data-facet-set="place" data-value="' + r + '">' + fig + '<span>' + t(c[2]) + ' · ' + rc(r) + '</span><small>' + t(c[3]) + '</small></button>';
-    };
     // people the songs were written down from (the edition calls them informants): one spelling per person in s.fInf
     var infMap = {}, infSongs = 0;
     SONGS.forEach(function (s) {
@@ -2218,7 +2182,6 @@ a.place { text-decoration: none; }
       });
     });
     var infTop = Object.keys(infMap).map(function (k) { return infMap[k]; }).sort(function (a, b) { return b.c - a.c; }).slice(0, 12);
-    var rc = function (r) { var n = SONGS.filter(function (s) { return s.fRegion === r; }).length; return n + ' ' + songsWord(n); };
     var fed = '<a href="' + WIKI + '" rel="noopener" target="_blank">' + t('Міхала Федароўскага') + '</a>';
     var own = SONGS.filter(function (s) { return s.group === 'own'; }).length, ref = SONGS.filter(function (s) { return s.group === 'ref'; }).length;
     // peasants of Slutsk povet (not Fedarouski's singers): an extra part of «Ад каго запісаныя песні», or a section of its own where that block is hidden (18+)
@@ -2297,7 +2260,7 @@ a.place { text-decoration: none; }
       '<p class="inf-hint">' + t('Усяго {n} {names}. Націсніце на імя, каб убачыць песні, запісаныя ад гэтага чалавека, або выберыце яго ў фільтры «Ад каго запісана».', { n: nf.format(Object.keys(infMap).length), names: plural(Object.keys(infMap).length, 'імя', 'імёны', 'імёнаў') }) + '</p>' + people(true)) +
       '<section class="music melody"><div><p class="eyebrow">' + t('Мелодыі') + '</p><h2>' + t('Песні, запісаныя больш за сто гадоў таму, гучаць зноў') + '</h2><p>' + t('Для {n} песень ёсць ноты. Іх можна праслухаць голасам, на дудзе, дудцы, цымбалах або кларнеце, развучыць павольна і па крузе, падабраць вышыню пад свой голас.', { n: nf.format(own + ref) }) + '</p><p>' + t('Курсор паказвае на нотах, што гучыць зараз.') + '</p></div>' +
       '<figure><img src="img/lud-t1.jpg" alt="' + t('Тытульны ліст I тома Lud białoruski, 1897') + '" loading="lazy"><figcaption>' + t('Тытульны ліст I тома, Кракаў, 1897. Polona, грамадскі набытак') + '</figcaption></figure></section>') +
-      (MINI ? '' : '<h2>' + t('Мясціны') + '</h2><div class="places after-cats">' + PLACE_CARDS.map(placeCard).join('') + '</div>') +
+
       '<h2>' + t('Што ёсць пры песні') + '</h2><p>' + t('Нумар паводле выдання, мясціна (павет і арыгінальны загаловак), ад каго запісана, тэмп, зноскі і старонка. Ноты выразаныя са сканаў; калі ў выданні напісана «na mel. nr …», ноты той мелодыі пастаўлены проста пры песні, нават калі яна ў іншым томе. Пры песнях VI тома пазначаны і танец («Kruciołka», «Polka drobna»…), калі ён ёсць у выданні.') + '</p>' +
       '<h2>' + t('Мелодыі') + '</h2><p>' + t('Ноты распазнаныя аўтаматычна і гучаць праз сінтэзатар голасам дудкі, цымбалаў або кларнета, з бурдонам на выбар. «Паслухаць» іграе мелодыю адзін раз, «Развучыць» — павольней і па крузе. Актаву, вышыню і тэмп можна падабраць пад свой голас, а курсор паказвае на нотах, што гучыць зараз. У рытме і асобных нотах магчымыя памылкі распазнавання.') + '</p>' +
       '<h2>' + t('Тэкст') + '</h2><p>' + t('Тэкст пераведзены з польскай лацінкі Федароўскага ў беларускую кірыліцу з захаваннем дыялектнага вымаўлення і націскаў. Арыгінальны запіс можна паглядзець кнопкай «Арыгінал» або «Побач».') + '</p>' +
