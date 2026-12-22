@@ -41,6 +41,7 @@
   --page: #ffffff; --linen: #f4f2ef; --linen-2: #ebe7e3; --paper: #ffffff;
   --ink: #1c1918; --ink-2: #5d5552; --ink-3: #736965; --rule: #e3ddd8; --rule-2: #cfc6c0;
   --ref: #b0141e; --thread: #b0141e; --thread-ink: #ffffff; --thread-soft: #fbe5e4; --thread-wash: #fdf2f1; --on-soft: #6f0b12;
+  --btn: #9c4a4b; --btn-ink: #ffffff; --mark: #b9a79c;   /* buttons: the crimson, calmed down; bars and dots */
   --ornament: #b0141e; --ornament-2: #1c1918;
   --hover: rgba(176, 20, 30, .06); --press: rgba(176, 20, 30, .12);
   --cursor: #c8102e; --cursor-band: rgba(200, 16, 46, .10); --own: #2e7d32;
@@ -54,7 +55,7 @@
   :root:not([data-theme="light"]) {
     --page: #151213; --linen: #1c1819; --linen-2: #262021; --paper: #f6f1ec;
     --ink: #eee6e2; --ink-2: #bdb2ad; --ink-3: #958985; --rule: #332b2b; --rule-2: #463c3b;
-    --ref: #ff8f93; --thread: #ff8f93; --thread-ink: #3b0006; --thread-soft: #4a1d20; --thread-wash: #241a1b; --on-soft: #ffd9d8;
+    --ref: #ff8f93; --thread: #ff8f93; --thread-ink: #3b0006; --thread-soft: #4a1d20; --thread-wash: #241a1b; --on-soft: #ffd9d8; --btn: #a65a59; --mark: #7d6d66;
     --ornament: #c3313b; --ornament-2: #eee6e2;
     --hover: rgba(255, 143, 147, .08); --press: rgba(255, 143, 147, .14);
     --cursor: #c8102e; --cursor-band: rgba(200, 16, 46, .12); --own: #7fcf8c;
@@ -65,7 +66,7 @@
 :root[data-theme="dark"] {
   --page: #151213; --linen: #1c1819; --linen-2: #262021; --paper: #f6f1ec;
   --ink: #eee6e2; --ink-2: #bdb2ad; --ink-3: #958985; --rule: #332b2b; --rule-2: #463c3b;
-  --ref: #ff8f93; --thread: #ff8f93; --thread-ink: #3b0006; --thread-soft: #4a1d20; --thread-wash: #241a1b; --on-soft: #ffd9d8;
+  --ref: #ff8f93; --thread: #ff8f93; --thread-ink: #3b0006; --thread-soft: #4a1d20; --thread-wash: #241a1b; --on-soft: #ffd9d8; --btn: #a65a59; --mark: #7d6d66;
   --ornament: #c3313b; --ornament-2: #eee6e2;
   --hover: rgba(255, 143, 147, .08); --press: rgba(255, 143, 147, .14);
   --cursor: #c8102e; --cursor-band: rgba(200, 16, 46, .12);
@@ -134,9 +135,9 @@ h1, h2, h3 { text-wrap: balance; }
 .rail { background: var(--linen); border-right: 1px solid var(--rule); min-height: 0; display: flex; flex-direction: column; }
 .rail-scroll { overflow-y: auto; overscroll-behavior: contain; flex: 1; scrollbar-color: var(--rule-2) transparent; scrollbar-width: thin; }
 /* catalogue switch: men's songs (red) or all songs (blue); the whole accent colour follows the catalogue */
-:root.cat-men { --cursor: #1d4f91; --cursor-band: rgba(29, 79, 145, .14); --thread: #1d4f91; --thread-soft: #e1eaf6; --thread-wash: #f1f5fb; --on-soft: #0c2a52; --ornament: #1d4f91; --hover: rgba(29, 79, 145, .07); --press: rgba(29, 79, 145, .13); }
-:root.cat-men[data-theme="dark"] { --cursor: #8fb6ff; --cursor-band: rgba(143, 182, 255, .18); --thread: #8fb6ff; --thread-ink: #071a3a; --thread-soft: #1c2a44; --thread-wash: #161c27; --on-soft: #d6e4ff; --ornament: #4f7fd0; --hover: rgba(143, 182, 255, .08); --press: rgba(143, 182, 255, .14); }
-@media (prefers-color-scheme: dark) { :root.cat-men:not([data-theme="light"]) { --cursor: #8fb6ff; --cursor-band: rgba(143, 182, 255, .18); --thread: #8fb6ff; --thread-ink: #071a3a; --thread-soft: #1c2a44; --thread-wash: #161c27; --on-soft: #d6e4ff; --ornament: #4f7fd0; --hover: rgba(143, 182, 255, .08); --press: rgba(143, 182, 255, .14); } }
+:root.cat-men { --cursor: #1d4f91; --cursor-band: rgba(29, 79, 145, .14); --thread: #1d4f91; --thread-soft: #e1eaf6; --thread-wash: #f1f5fb; --on-soft: #0c2a52; --btn: #4b6a93; --ornament: #1d4f91; --hover: rgba(29, 79, 145, .07); --press: rgba(29, 79, 145, .13); }
+:root.cat-men[data-theme="dark"] { --cursor: #8fb6ff; --cursor-band: rgba(143, 182, 255, .18); --thread: #8fb6ff; --thread-ink: #071a3a; --thread-soft: #1c2a44; --thread-wash: #161c27; --on-soft: #d6e4ff; --btn: #5876a0; --ornament: #4f7fd0; --hover: rgba(143, 182, 255, .08); --press: rgba(143, 182, 255, .14); }
+@media (prefers-color-scheme: dark) { :root.cat-men:not([data-theme="light"]) { --cursor: #8fb6ff; --cursor-band: rgba(143, 182, 255, .18); --thread: #8fb6ff; --thread-ink: #071a3a; --thread-soft: #1c2a44; --thread-wash: #161c27; --on-soft: #d6e4ff; --btn: #5876a0; --ornament: #4f7fd0; --hover: rgba(143, 182, 255, .08); --press: rgba(143, 182, 255, .14); } }
 .catsw { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0 0 14px; padding-bottom: 14px; border-bottom: 1px solid var(--rule); }
 /* a visible title, so the two buttons read as two catalogues, not as one more filter */
 .catsw-lbl { grid-column: 1 / -1; margin: 0 2px; font-size: 12.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
@@ -144,7 +145,7 @@ h1, h2, h3 { text-wrap: balance; }
 .catsw a b { font-size: 15px; font-weight: 700; }
 .catsw a small { font-size: 13px; color: var(--ink-3); }
 .catsw a:hover { border-color: var(--thread); }
-.catsw a[aria-current] { background: var(--thread); border-color: var(--thread); color: var(--thread-ink); }
+.catsw a[aria-current] { background: var(--btn); border-color: var(--btn); color: var(--btn-ink); }
 .catsw a[aria-current] small { color: inherit; opacity: .85; }
 .kat { display: inline-flex; align-items: center; flex: none; font: 700 12px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--thread-ink); background: var(--thread); border-radius: 6px; padding: 5px 7px; vertical-align: middle; white-space: nowrap; }
 .home h1 .kat { font-size: .3em; position: relative; top: -.2em; }
@@ -176,7 +177,7 @@ h1, h2, h3 { text-wrap: balance; }
 .fbox > summary:hover { background: var(--hover); }
 .fbox > summary .i { width: 20px; height: 20px; color: var(--ink-2); }
 .fbox > summary .grow { flex: 1; }
-.fbox .fcount { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--thread); color: var(--thread-ink); font-size: 13px; display: inline-grid; place-items: center; }
+.fbox .fcount { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 11px; background: var(--btn); color: var(--btn-ink); font-size: 13px; display: inline-grid; place-items: center; }
 .fbox[open] > summary .chev { transform: rotate(180deg); }
 .fbox .chev { width: 22px; height: 22px; fill: currentColor; color: var(--ink-3); transition: transform .2s; flex: none; }
 .fbox-in { padding: 0 8px 4px; display: grid; }
@@ -313,16 +314,18 @@ button.tag { border: 0; background: transparent; font: inherit; font-size: 15px;
 .refnote a { color: var(--thread); }
 .refnote small { display: block; color: var(--pl-muted); margin-top: 2px; }
 .player { padding: 12px 14px 14px; border-top: 1px solid var(--pl-rule); background: var(--pl-bg); color: var(--pl-ink); }
-.p-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.p-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 .p-row .track { flex: 1 1 220px; }
-.pbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px 0 12px; border-radius: 22px; border: 1px solid var(--pl-line); background: var(--pl-btn); color: var(--pl-ink); font: 500 16px/1 var(--sans); transition: background-color .15s, border-color .15s; }
-.pbtn svg { width: 22px; height: 22px; fill: currentColor; }
-.pbtn:hover { background: var(--hover); }
-.pbtn.main { background: var(--thread); border-color: var(--thread); color: var(--thread-ink); box-shadow: 0 2px 6px rgba(0, 0, 0, .22); }
-.pbtn.main:hover { filter: brightness(.92); }
-.pbtn:not(.main)[aria-pressed="true"] { background: var(--thread-soft); color: var(--on-soft); border-color: transparent; }
-.pbtn.ghost { border-color: transparent; background: transparent; }
-.pbtn.ghost:hover, .pbtn.ghost[aria-expanded="true"] { background: var(--pl-soft); }
+.pbtn { display: inline-flex; align-items: center; min-height: 52px; padding: 0; border: 0; background: none; color: var(--pl-ink); font: 500 17px/1 var(--sans); }
+/* a button with an icon: the round icon carries the colour, the words stand beside it */
+.pbtn, .btn:has(> svg) { gap: 11px; }
+.btn:has(> svg) { min-height: 52px; padding: 0 6px 0 0; border: 0; border-radius: 26px; background: none; color: var(--ink); font-size: 17px; }
+.pbtn svg, .btn:has(> svg) svg { flex: none; box-sizing: border-box; width: 44px; height: 44px; padding: 11px; border-radius: 50%; background: var(--linen); fill: currentColor; transition: background-color .15s, filter .15s; }
+.pbtn.main svg, .btn.primary:has(> svg) svg { width: 52px; height: 52px; padding: 14px; background: var(--btn); color: var(--btn-ink); }
+.pbtn:hover svg, .btn:has(> svg):hover svg { background: var(--linen-2); }
+.pbtn.main:hover svg, .btn.primary:has(> svg):hover svg { background: var(--btn); filter: brightness(.92); }
+.btn:has(> svg):hover { background: none; filter: none; }
+.pbtn:not(.main)[aria-pressed="true"] svg, .pbtn[aria-expanded="true"] svg { background: var(--thread-soft); color: var(--on-soft); }
 .p-panel { display: grid; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--pl-rule); }
 .p-panel[hidden] { display: none; }
 .p-field { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
@@ -333,7 +336,7 @@ button.tag { border: 0; background: transparent; font: inherit; font-size: 15px;
 .switch { display: inline-flex; align-items: center; gap: 10px; cursor: pointer; font-size: 15px; color: var(--pl-ink); }
 .switch input { -webkit-appearance: none; appearance: none; width: 44px; height: 26px; border-radius: 13px; background: var(--pl-line); position: relative; margin: 0; flex: none; cursor: pointer; transition: background-color .15s; }
 .switch input::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--pl-btn); box-shadow: 0 1px 2px rgba(0, 0, 0, .3); transition: transform .15s; }
-.switch input:checked { background: var(--thread); }
+.switch input:checked { background: var(--btn); }
 .switch input:checked::after { transform: translateX(18px); }
 .switch input:focus-visible { outline: 2px solid var(--thread); outline-offset: 2px; }
 .switch.off { cursor: default; opacity: .55; }
@@ -360,11 +363,11 @@ button.tag { border: 0; background: transparent; font: inherit; font-size: 15px;
 .tbtn[aria-pressed="true"] { background: var(--thread-soft); color: var(--on-soft); border-color: transparent; }
 .tbtn svg { width: 18px; height: 18px; fill: currentColor; }
 input[type=range] { -webkit-appearance: none; appearance: none; flex: 1; min-width: 80px; height: 28px; background: transparent; }
-input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--thread) var(--p, 0%), var(--pl-line) var(--p, 0%)); }
+input[type=range]::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: linear-gradient(to right, var(--btn) var(--p, 0%), var(--pl-line) var(--p, 0%)); }
 input[type=range]::-moz-range-track { height: 4px; border-radius: 2px; background: var(--pl-line); }
-input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--thread); }
-input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--thread); border: 2px solid var(--pl-btn); box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
-input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--thread); border: 2px solid var(--pl-btn); }
+input[type=range]::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--btn); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -7px; border-radius: 50%; background: var(--btn); border: 2px solid var(--pl-btn); box-shadow: 0 1px 3px rgba(0, 0, 0, .3); }
+input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--btn); border: 2px solid var(--pl-btn); }
 .pnote { margin: 0; padding: 0 14px 14px; background: var(--pl-bg); font-size: 14px; color: var(--pl-muted); }
 kbd { font: 500 13px var(--sans); border: 1px solid var(--rule-2); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; background: var(--page); color: var(--ink); }
 .pnote kbd { background: var(--pl-btn); color: var(--pl-ink); border-color: var(--pl-line); }
@@ -387,7 +390,7 @@ kbd { font: 500 13px var(--sans); border: 1px solid var(--rule-2); border-bottom
 .notice { background: var(--thread-wash); border-radius: 8px; padding: 10px 14px; margin: 0 0 16px; color: var(--ink); font-size: 16px; }
 
 /* ---------- corrections ---------- */
-.corr-fab { position: fixed; z-index: 55; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--thread); color: var(--thread-ink); font: 600 15px/1 var(--sans); box-shadow: var(--shadow); cursor: pointer; }
+.corr-fab { position: fixed; z-index: 55; display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 20px; background: var(--btn); color: var(--btn-ink); font: 600 15px/1 var(--sans); box-shadow: var(--shadow); cursor: pointer; }
 .corr-fab[hidden] { display: none; }
 .corr-fab svg { width: 18px; height: 18px; fill: currentColor; }
 .corr-hint { display: flex; align-items: center; gap: 8px; margin: 20px 0 0; font-size: 15px; color: var(--ink-3); }
@@ -431,7 +434,7 @@ dialog.corr-dlg::backdrop { background: rgba(18, 12, 12, .5); }
 .corr-dlg .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
 .corr-dlg .btn { min-height: 40px; padding: 0 18px; border-radius: 20px; border: 1px solid var(--rule-2); background: transparent; color: var(--ink); font: 600 15px var(--sans); cursor: pointer; }
 .corr-dlg .btn:hover { background: var(--hover); }
-.corr-dlg .btn.primary { background: var(--thread); color: var(--thread-ink); border-color: transparent; }
+.corr-dlg .btn.primary { background: var(--btn); color: var(--btn-ink); border-color: transparent; }
 .corr-dlg .btn:disabled { opacity: .6; cursor: default; }
 /* ---------- likes (giscus) ---------- */
 .likes p { margin: 0 0 12px; color: var(--ink-2); font-size: 15.5px; max-width: 60ch; }
@@ -450,9 +453,9 @@ dialog.corr-dlg::backdrop { background: rgba(18, 12, 12, .5); }
 .home .band-lg { display: block; width: 100%; height: 30px; color: var(--ornament); margin: 6px 0 22px; }
 .home h1 { font: 800 clamp(40px, 6vw, 68px)/1.02 var(--serif); letter-spacing: -.02em; margin: 0 0 18px; }
 .lead { font: 400 clamp(19px, 2vw, 22px)/1.5 var(--serif); color: var(--ink); max-width: 38em; margin: 0 0 22px; }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 40px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 26px; margin: 0 0 40px; }
 .btn { display: inline-flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 22px; border-radius: 23px; text-decoration: none; font-weight: 500; font-size: 16.5px; border: 1px solid transparent; transition: background-color .15s, border-color .15s; }
-.btn.primary { background: var(--thread); color: var(--thread-ink); }
+.btn.primary:not(:has(> svg)) { background: var(--btn); color: var(--btn-ink); }
 .btn.primary:hover { filter: brightness(.94); }
 .btn.quiet { border-color: var(--rule-2); color: var(--ink); }
 .btn.quiet:hover { background: var(--hover); }
@@ -581,15 +584,14 @@ dialog.ph-box .ph-prev svg { transform: rotate(180deg); }
 .hero-ph.split { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); align-items: stretch; background: #ddd6ca; color: var(--ink); height: min(84vh, 760px); min-height: 560px; }
 .hero-ph.split::after { display: none; }
 .hero-ph.split .hero-in { position: static; align-self: center; max-width: 700px; padding: 0 clamp(20px, 4vw, 64px) 0 clamp(20px, 5vw, 72px); text-shadow: none; }
-.home .hero-ph.split .kicker { color: #7a1c22; }
+.home .hero-ph.split .kicker { color: #665b55; }
 .hero-ph.split h1 { color: #1c1918; }
 .hero-ph.split .hero-in { container-type: inline-size; }
 /* the longest word of the title is about 5.6em wide: keep it inside the text column, also when the side menu narrows the page */
 .hero-ph.split h1 { font-size: min(clamp(46px, 7.5vw, 96px), 17cqi); }
 .home .hero-ph.split .sub { color: #4a403c; font-size: clamp(17px, 1.5vw, 20px); }
 /* the hero stays light linen in both themes, so its link keeps the dark catalogue colour */
-.home .hero-ph.split .sub a { color: #9b111b; }
-:root.cat-men .home .hero-ph.split .sub a { color: #1d4f91; }
+.home .hero-ph.split .sub a { color: inherit; }
 .hero-ph.split .home-search { background: #fff; box-shadow: 0 10px 30px -14px rgba(40, 20, 10, .45); border: 1px solid #cfc6bb; }
 .hero-ph.split figure { position: relative; margin: 0; height: 100%; overflow: hidden; }
 .hero-ph.split figure img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
@@ -604,7 +606,7 @@ dialog.ph-box .ph-prev svg { transform: rotate(180deg); }
 .sec-title { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 52px 0 18px; }
 .sec-title h2 { margin: 0; font: 700 clamp(26px, 3vw, 34px)/1.15 var(--serif); }
 .sec-title a { font-weight: 500; white-space: nowrap; }
-.home .eyebrow { font: 500 13px/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--thread); margin: 0 0 6px; }
+.home .eyebrow { font: 500 13px/1.3 var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 6px; }
 .places { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 20px; }
 .music.collector img { aspect-ratio: 3 / 4; object-position: 50% 30%; max-height: 620px; }
 .music.melody { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); }
@@ -649,8 +651,8 @@ a.place { text-decoration: none; }
 .tl { list-style: none; margin: 4px 0 0 6px; padding: 0; border-left: 2px solid var(--rule); }
 .tl li { position: relative; padding: 0 0 18px 22px; }
 .tl li:last-child { padding-bottom: 0; }
-.tl li::before { content: ""; position: absolute; left: -7px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: #7a1c22; box-shadow: 0 0 0 3px var(--page); }
-.tl b { display: block; font: 700 15px/1.3 var(--sans); letter-spacing: .04em; color: var(--thread); margin: 0 0 3px; }
+.tl li::before { content: ""; position: absolute; left: -7px; top: 5px; width: 12px; height: 12px; border-radius: 50%; background: var(--mark); box-shadow: 0 0 0 3px var(--page); }
+.tl b { display: block; font: 700 15px/1.3 var(--sans); letter-spacing: .04em; color: var(--ink); margin: 0 0 3px; }
 .home .tl p { font: 400 17px/1.55 var(--serif); color: var(--ink-2); margin: 0; }
 .how h3 { font: 700 24px/1.2 var(--serif); margin: 0 0 12px; }
 .home .how p { font: 400 17px/1.6 var(--serif); color: var(--ink-2); margin: 0 0 12px; }
@@ -661,19 +663,24 @@ a.place { text-decoration: none; }
 .how .ex:hover { transform: translateY(-2px); }
 .how .ex img { width: 100%; height: auto; display: block; }
 .how .ex span { display: block; font-size: 13px; margin-top: 6px; }
-.people { display: flex; gap: 14px; align-items: flex-start; }
+/* one row of equal height that scrolls sideways; the photos are never cropped */
+.people-row { position: relative; }
+.people { --h: 330px; display: flex; gap: 14px; align-items: flex-start; overflow-x: auto; overscroll-behavior-x: contain; padding-bottom: 12px; border-radius: 14px; scrollbar-width: thin; scrollbar-color: var(--rule-2) transparent; }
+.people-row .icon-btn { position: absolute; top: calc(var(--h, 330px) / 2 - 22px); left: 10px; background: rgba(255, 255, 255, .92); color: #1c1918; box-shadow: 0 2px 10px rgba(0, 0, 0, .25); }
+.people-row .icon-btn[data-row="1"] { left: auto; right: 10px; }
+.people-row .icon-btn[disabled] { display: none; }
+@media (hover: none) { .people-row .icon-btn { display: none; } }
 .people-h { font: 700 24px/1.2 var(--serif); margin: 44px 0 8px; }
-.people + .people { margin-top: 14px; }
 .home .people-note { font: 400 18px/1.6 var(--serif); color: var(--ink-2); margin: 0 0 16px; max-width: 46em; }
-.places.after-cats { margin-top: 28px; }
+.places.after-cats { margin-top: 18px; }
 .actions + .music.collector { margin-top: 24px; }
-.people img { width: 100%; height: auto; border-radius: 14px; display: block; }
-.people figure { margin: 0; min-width: 0; }
+.people img { width: auto; max-width: none; height: var(--h); border-radius: 14px; display: block; }
+.people figure { flex: none; width: min-content; margin: 0; }
 @media (max-width: 760px) {
   .music { grid-template-columns: 1fr; }
   .informants { grid-template-columns: 1fr; }
   .history { grid-template-columns: 1fr; }
-  .people { flex-wrap: wrap; gap: 12px; } .people figure.wide { flex-basis: 100% !important; } .people figure:not(.wide) { min-width: 30%; }
+  .people { --h: 270px; gap: 12px; }
   .hero-ph { min-height: 560px; height: 86vh; }
   .hero-ph.split { grid-template-columns: 1fr; height: auto; min-height: 0; }
   /* phones: a lower photo, and the search right under the title, so both fit the first screen */
@@ -697,7 +704,7 @@ a.place { text-decoration: none; }
 
 .mini { position: fixed; left: 50%; bottom: max(14px, env(safe-area-inset-bottom)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 50; display: flex; align-items: center; gap: 10px; width: min(560px, calc(100vw - 24px)); padding: 6px 8px 6px 6px; border-radius: 30px; background: var(--page); color: var(--ink); border: 1px solid var(--rule-2); box-shadow: var(--shadow); transition: transform .2s, opacity .2s; }
 .mini.on { transform: translate(-50%, 0); opacity: 1; pointer-events: auto; }
-.mini .mbtn { width: 46px; height: 46px; border: 0; border-radius: 23px; background: var(--thread); color: var(--thread-ink); display: grid; place-items: center; flex: none; }
+.mini .mbtn { width: 46px; height: 46px; border: 0; border-radius: 23px; background: var(--btn); color: var(--btn-ink); display: grid; place-items: center; flex: none; }
 .mini .mbtn svg { width: 24px; height: 24px; fill: currentColor; }
 .mini .mt { flex: 1; min-width: 0; border: 0; background: transparent; text-align: left; padding: 4px 6px; border-radius: 8px; color: inherit; }
 .mini .mt b { display: block; font: 600 16px/1.25 var(--serif); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -754,13 +761,12 @@ a.place { text-decoration: none; }
   .home-q input::placeholder, .res-q input::placeholder { color: inherit; opacity: 1; }
   .home-q input::-webkit-search-cancel-button, .res-q input::-webkit-search-cancel-button { display: none; }
   .home-q input::placeholder { color: #5d5552; }
-  .home-q button { flex: none; min-height: 44px; padding: 0 20px; border: 0; border-radius: 22px; background: var(--thread); color: var(--thread-ink); font: 500 16px/1.3 var(--sans); cursor: pointer; }
+  .home-q button { flex: none; display: grid; place-items: center; width: 46px; height: 46px; margin-right: -1px; padding: 0; border: 0; border-radius: 50%; background: var(--btn); color: var(--btn-ink); cursor: pointer; }
   .home-q button:hover { filter: brightness(.94); }
   .hero-types { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
   .hero-types button { min-height: 34px; padding: 4px 13px; border: 0; border-radius: 17px; background: rgba(255, 255, 255, .62); color: #3f3632; font: 15px/1.3 var(--sans); cursor: pointer; }
   .hero-types button:hover { background: #fff; }
   .hero-types small { margin-left: 5px; font-size: 13px; color: #665b55; }
-  @container (max-width: 420px) { .home-q button { display: none; } }
 
   /* search and filter results take the place of the home page */
   .res-q { max-width: 760px; }
@@ -804,7 +810,9 @@ a.place { text-decoration: none; }
   .fbox, .groups { border-radius: 12px; }
   .groups { padding: 3px; border: 0; }
   .groups button { min-height: 44px; border: 0; border-radius: 10px; }
-  .groups button[aria-pressed="true"] { background: var(--thread-soft); color: var(--on-soft); }
+  .groups button[aria-pressed="true"] { background: var(--page); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+  :root[data-theme="dark"] .groups button[aria-pressed="true"] { background: #3a3233; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .groups button[aria-pressed="true"] { background: #3a3233; } }
   .item .t { font-size: 18px; }
   .item[aria-current="page"] { background: var(--thread-soft); color: var(--on-soft); box-shadow: none; }
   .item[aria-current="page"] .n { color: inherit; }
@@ -815,7 +823,6 @@ a.place { text-decoration: none; }
   .score > * { grid-column: 1 / -1; }
   .sheets { width: 100%; max-width: 888px; margin: 0 auto; }
   .player { padding-top: 6px; border-top: 0; background: none; }
-  .pbtn.main { box-shadow: none; }
   .score > .cap { grid-column: 1; order: 1; align-self: center; margin: 0 14px 12px; }
   .score > .p-err { grid-column: 2; order: 1; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 20px; margin: 0 14px 12px; }
   .linkbtn.p-help { display: inline-flex; }
@@ -836,7 +843,7 @@ a.place { text-decoration: none; }
   .cats li { border: 0; }
   .cats button { position: relative; padding: 11px 0 14px; font-size: 19px; }
   .cats button::before, .cats button::after { content: ""; position: absolute; left: 0; bottom: 5px; width: 100%; height: 3px; border-radius: 2px; background: var(--linen-2); }
-  .cats button::after { width: var(--w, 0); background: var(--thread); opacity: .75; }
+  .cats button::after { width: var(--w, 0); background: var(--mark); }
 }
 /* ---------- phones and tablets: the airy look ----------
    Wide screens keep the book-like look above; up to 900px (where the song list becomes a drawer) cards have no outlines,
@@ -920,9 +927,12 @@ a.place { text-decoration: none; }
   a.tag.men:hover, .apparatus a:hover, .apparatus .flink:hover, .linkbtn:hover { text-decoration: underline; }
   /* buttons */
   .btn { min-height: 50px; border-radius: 25px; font-size: 16px; font-weight: 600; }
-  .btn.quiet { border-color: transparent; background: var(--card); color: var(--thread); }
-  .pbtn { padding: 0 20px 0 16px; border-color: transparent; background: var(--track); font-size: 15.5px; font-weight: 600; }
-  .pbtn.main { border-color: transparent; box-shadow: none; }
+  .btn.quiet:not(:has(> svg)) { border-color: transparent; background: var(--card); color: var(--thread); }
+  .pbtn, .btn:has(> svg) { gap: 9px; font-size: 15.5px; font-weight: 600; }
+  .pbtn svg, .btn:has(> svg) svg { background: var(--track); }
+  .pbtn.main svg { width: 48px; height: 48px; padding: 12px; }
+  .p-row { gap: 8px 14px; }
+  @media (max-width: 520px) { #pSet span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } #pSet { position: relative; } }
   /* song page */
   .sec-h h2, .mapv h2 { font-family: var(--sans); font-weight: 700; letter-spacing: -.022em; }
   .score { border: 0; border-radius: 26px; box-shadow: var(--lift); }
@@ -992,7 +1002,6 @@ a.place { text-decoration: none; }
   .cats button { align-items: center; min-height: 52px; padding: 10px 0; font: 400 16px/1.3 var(--sans); }
   .cats button:hover { background: none; }
   .cats button > span:first-child { flex: 1; }
-  .places.after-cats { margin-top: 36px; }
   .rail { z-index: 40; padding-top: 8px; border-radius: 0 26px 26px 0; background: var(--page); }
   @media (max-width: 760px) {
     .app { --ribbon: 12px; }
@@ -1271,6 +1280,7 @@ a.place { text-decoration: none; }
     moon: 'M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.389 5.389 0 0 1-4.4 2.26 5.403 5.403 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z',
     sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z',
     minus: 'M19 13H5v-2h14v2z', stop: 'M6 6h12v12H6z',
+    arrow: 'M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z',
     noteRef: 'M9 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h3V3H9zM17 11h6v6h-2v-2.59l-4.3 4.3-1.41-1.42 4.29-4.29H17z',
     close: 'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
     expand: 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z',
@@ -2215,25 +2225,22 @@ a.place { text-decoration: none; }
     var people = function (sub) {
       return (sub ? '<h3 class="people-h">' + t('Сяляне Слуцкага павета') + '</h3><p class="people-note">' + t('Гэта не спевакі Федароўскага, а сяляне і вясковыя музыкі Слуцкага павета, адкуль таксама паходзяць песні зборніка, на здымках пачатку XX стагоддзя. Жарабковічы — суседняя вёска са Шчаснавічамі і Заляшанамі, дзе запісвалі песні.') + '</p>'
         : '<div class="sec-title"><div><p class="eyebrow">' + t('Людзі') + '</p><h2>' + t('Сяляне Слуцкага павета') + '</h2></div></div>') +
-        '<div class="people">' +
-          (ALL && !ADULT ? '<figure style="flex: .67 1 0"><img src="img/lachavicy-muzyki-hero.jpg" alt="' + t('Скрыпач, музыка з басэтляй і хлопчык з бубнам каля хаты пад саламянай страхой') + '" loading="lazy"><figcaption>' + t('Вясковыя музыкі, Ляхавічы, 1913') + '</figcaption></figure>' : '<figure class="wide" style="flex: 1.56 1 0"><img src="img/lachavicy-muzyki.jpg" alt="' + t('Скрыпач, музыка з басэтляй і хлопчык з бубнам каля хаты, побач жанчыны з дзецьмі') + '" loading="lazy"><figcaption>' + t('Вясковыя музыкі, Ляхавічы, 1913') + '</figcaption></figure>') +
-          '<figure style="flex: .72 1 0"><img src="img/lachavicy-siamja.jpg" alt="' + t('Мужчына, жанчына і дзяўчынка ў святочным строі каля сцяны хаты') + '" loading="lazy"><figcaption>' + t('Сям\'я ў святочных строях, Ляхавічы, 1913. Фота Е. Раманава') + '</figcaption></figure>' +
-          '<figure style="flex: .73 1 0"><img src="img/padlipcy.jpg" alt="' + t('Мужчына ў шапцы з казырком трымае на руках дзяўчынку') + '" loading="lazy"><figcaption>' + t('Селянін з дзяўчынкай, Падліпцы, 1905. Фота В. Косткі') + '</figcaption></figure>' +
-          '<figure style="flex: .68 1 0"><img src="img/padlipcy-praca.jpg" alt="' + t('Босы мужчына ў камізэльцы і палатняных портках') + '" loading="lazy"><figcaption>' + t('Селянін у рабочым строі, Падліпцы, да 1907') + '</figcaption></figure>' +
-        '</div><div class="people">' +
-          '<figure class="wide" style="flex: 1.64 1 0"><img src="img/lucniki.jpg" alt="' + t('Сяляне, мужчыны, жанчыны і дзеці, каля плота і хаты') + '" loading="lazy"><figcaption>' + t('Сяляне вёскі Лучнікі. Паштоўка паводле фота С. Юхніна, да 1917') + '</figcaption></figure>' +
-          '<figure style="flex: .77 1 0"><img src="img/sluck-sielanin.jpg" alt="' + t('Стары селянін у кажуху і футравай шапцы, з люлькай і кіем') + '" loading="lazy"><figcaption>' + t('«Тып беларускага селяніна», Слуцк, да 1917. Фота С. Юхніна') + '</figcaption></figure>' +
-          '<figure style="flex: .61 1 0"><img src="img/kleck-bialorusin.jpg" alt="' + t('Стары барадаты мужчына ў світцы каля драўлянай сцяны') + '" loading="lazy"><figcaption>' + t('Беларус з-пад Клецка, 1912. Фота Я. Булгака') + '</figcaption></figure>' +
-          '<figure style="flex: .75 1 0"><img src="img/padlipcy-sviata.jpg" alt="' + t('Мужчына ў цёмнай світцы і белай кашулі') + '" loading="lazy"><figcaption>' + t('Селянін у святочным строі, Падліпцы, да 1907') + '</figcaption></figure>' +
-        '</div><div class="people">' +
-          '<figure style="flex: .61 1 0"><img src="img/zarabkovicy-sialanin.jpg" alt="' + t('Мужчына ў саламяным капелюшы і доўгай світцы') + '" loading="lazy"><figcaption>' + t('Селянін у святочнай світцы, Жарабковічы, да 1907') + '</figcaption></figure>' +
-          '<figure style="flex: .6 1 0"><img src="img/zarabkovicy-chlopiec.jpg" alt="' + t('Малады мужчына ў белай світцы і шапцы з казырком каля зруба') + '" loading="lazy"><figcaption>' + t('Малады селянін у святочным строі, Жарабковічы, да 1907') + '</figcaption></figure>' +
-          '<figure style="flex: .735 1 0"><img src="img/zarabkovicy-sialanin-2.jpg" alt="' + t('Мужчына ў картузе і світцы каля свірнаў') + '" loading="lazy"><figcaption>' + t('Селянін у святочным строі, Жарабковічы, да 1907') + '</figcaption></figure>' +
-          '<figure style="flex: .83 1 0"><img src="img/zarabkovicy-muzcyna.jpg" alt="' + t('Мужчына з барадой у світцы') + '" loading="lazy"><figcaption>' + t('Селянін, 40 гадоў, Жарабковічы, да 1907') + '</figcaption></figure>' +
-          '<figure style="flex: .91 1 0"><img src="img/zarabkovicy-junak.jpg" alt="' + t('Юнак у картузе і светлай світцы') + '" loading="lazy"><figcaption>' + t('Юнак, 19 гадоў, Жарабковічы, да 1907') + '</figcaption></figure>' +
-        '</div><p class="ph-credit">' + t('Фота: Wikimedia Commons, Polona і Кунсткамера (МАЭ РАН), грамадскі набытак') + '</p>';
+        '<div class="people-row"><div class="people" id="peopleRow" tabindex="0" role="region" aria-label="' + t('Сяляне Слуцкага павета') + '">' +
+          (ALL && !ADULT ? '<figure><img src="img/lachavicy-muzyki-hero.jpg" width="775" height="1156" alt="' + t('Скрыпач, музыка з басэтляй і хлопчык з бубнам каля хаты пад саламянай страхой') + '" loading="lazy"><figcaption>' + t('Вясковыя музыкі, Ляхавічы, 1913') + '</figcaption></figure>' : '<figure><img src="img/lachavicy-muzyki.jpg" width="1100" height="707" alt="' + t('Скрыпач, музыка з басэтляй і хлопчык з бубнам каля хаты, побач жанчыны з дзецьмі') + '" loading="lazy"><figcaption>' + t('Вясковыя музыкі, Ляхавічы, 1913') + '</figcaption></figure>') +
+          '<figure><img src="img/lachavicy-siamja.jpg" width="656" height="910" alt="' + t('Мужчына, жанчына і дзяўчынка ў святочным строі каля сцяны хаты') + '" loading="lazy"><figcaption>' + t('Сям\'я ў святочных строях, Ляхавічы, 1913. Фота Е. Раманава') + '</figcaption></figure>' +
+          '<figure><img src="img/padlipcy.jpg" width="693" height="952" alt="' + t('Мужчына ў шапцы з казырком трымае на руках дзяўчынку') + '" loading="lazy"><figcaption>' + t('Селянін з дзяўчынкай, Падліпцы, 1905. Фота В. Косткі') + '</figcaption></figure>' +
+          '<figure><img src="img/padlipcy-praca.jpg" width="751" height="1100" alt="' + t('Босы мужчына ў камізэльцы і палатняных портках') + '" loading="lazy"><figcaption>' + t('Селянін у рабочым строі, Падліпцы, да 1907') + '</figcaption></figure>' +
+          '<figure><img src="img/lucniki.jpg" width="1400" height="853" alt="' + t('Сяляне, мужчыны, жанчыны і дзеці, каля плота і хаты') + '" loading="lazy"><figcaption>' + t('Сяляне вёскі Лучнікі. Паштоўка паводле фота С. Юхніна, да 1917') + '</figcaption></figure>' +
+          '<figure><img src="img/sluck-sielanin.jpg" width="1100" height="1438" alt="' + t('Стары селянін у кажуху і футравай шапцы, з люлькай і кіем') + '" loading="lazy"><figcaption>' + t('«Тып беларускага селяніна», Слуцк, да 1917. Фота С. Юхніна') + '</figcaption></figure>' +
+          '<figure><img src="img/kleck-bialorusin.jpg" width="548" height="900" alt="' + t('Стары барадаты мужчына ў світцы каля драўлянай сцяны') + '" loading="lazy"><figcaption>' + t('Беларус з-пад Клецка, 1912. Фота Я. Булгака') + '</figcaption></figure>' +
+          '<figure><img src="img/padlipcy-sviata.jpg" width="821" height="1100" alt="' + t('Мужчына ў цёмнай світцы і белай кашулі') + '" loading="lazy"><figcaption>' + t('Селянін у святочным строі, Падліпцы, да 1907') + '</figcaption></figure>' +
+          '<figure><img src="img/zarabkovicy-sialanin.jpg" width="676" height="1100" alt="' + t('Мужчына ў саламяным капелюшы і доўгай світцы') + '" loading="lazy"><figcaption>' + t('Селянін у святочнай світцы, Жарабковічы, да 1907') + '</figcaption></figure>' +
+          '<figure><img src="img/zarabkovicy-chlopiec.jpg" width="660" height="1100" alt="' + t('Малады мужчына ў белай світцы і шапцы з казырком каля зруба') + '" loading="lazy"><figcaption>' + t('Малады селянін у святочным строі, Жарабковічы, да 1907') + '</figcaption></figure>' +
+          '<figure><img src="img/zarabkovicy-sialanin-2.jpg" width="808" height="1100" alt="' + t('Мужчына ў картузе і світцы каля свірнаў') + '" loading="lazy"><figcaption>' + t('Селянін у святочным строі, Жарабковічы, да 1907') + '</figcaption></figure>' +
+          '<figure><img src="img/zarabkovicy-muzcyna.jpg" width="917" height="1100" alt="' + t('Мужчына з барадой у світцы') + '" loading="lazy"><figcaption>' + t('Селянін, 40 гадоў, Жарабковічы, да 1907') + '</figcaption></figure>' +
+          '<figure><img src="img/zarabkovicy-junak.jpg" width="1004" height="1100" alt="' + t('Юнак у картузе і светлай світцы') + '" loading="lazy"><figcaption>' + t('Юнак, 19 гадоў, Жарабковічы, да 1907') + '</figcaption></figure>' +
+        '</div><button class="icon-btn" data-row="-1" aria-label="' + t('Папярэднія фота') + '">' + svg('prev') + '</button><button class="icon-btn" data-row="1" aria-label="' + t('Наступныя фота') + '">' + svg('next') + '</button></div><p class="ph-credit">' + t('Фота: Wikimedia Commons, Polona і Кунсткамера (МАЭ РАН), грамадскі набытак') + '</p>';
     };
-    var first = visible[0] || SONGS[0];
     // the bar under a volume, type or povet: its songs against the biggest one of the list
     var bar = function (n, max) { return ' style="--w: ' + Math.max(1.5, n / max * 100).toFixed(1) + '%"'; };
     var volN = function (v) { return SONGS.filter(function (s) { return s.vol === v[0]; }).length; }, volMax = Math.max.apply(null, VOLS.map(volN));
@@ -2246,13 +2253,17 @@ a.place { text-decoration: none; }
       '<p class="sub long">' + (ALL && !ADULT ? t('{n} {songs} ў канцы XIX стагоддзя: усе песні V і VI тамоў зборніка {fed} <i lang="pl">Lud białoruski na Rusi Litewskiej</i>: любоўныя, вясельныя, сямейныя, каляндарныя, вайсковыя, балады, жартоўныя, танцавальныя, абрадавыя і песні, запісаныя па-польску. Мужчынскія пазначаны ў спісе знакам «муж.». Для {m} з іх ёсць ноты, і мелодыю можна праслухаць.', { n: nf.format(SONGS.length), songs: plural(SONGS.length, 'песня, запісаная', 'песні, запісаныя', 'песень, запісаных'), fed: fed, m: nf.format(own + ref) }) : ADULT ? t('{n} {songs} ў канцы XIX стагоддзя, з тома VIa зборніка {fed} <i lang="pl">Lud białoruski na Rusi Litewskiej</i>, раздзелы «Pieśni obsceniczne» і «Pieśni obsceniczne taneczne»: жартоўныя і непрыстойныя песні, дыялогі, прыпеўкі да круцёлкі, полькі і мяцеліцы.', { n: nf.format(SONGS.length), songs: ALL ? plural(SONGS.length, 'песня і прыпеўка, запісаная', 'песні і прыпеўкі, запісаныя', 'песень і прыпевак, запісаных') : plural(SONGS.length, 'мужчынская песня і прыпеўка, запісаная', 'мужчынскія песні і прыпеўкі, запісаныя', 'мужчынскіх песень і прыпевак, запісаных'), fed: fed }) + ' ' + t(ALL ? 'Тут і мужчынскія песні (у спісе са знакам «муж.»), і песні ад імя жанчыны.' : 'Песні, якія спяваюцца ад імя жанчыны, тут не паказаныя: іх уключае пераключальнік «Усе песні».') + ' ' + t('Для {m} з іх ёсць ноты, і мелодыю можна праслухаць. Гэты раздзел асобны: у асноўны каталог і пошук ён не трапляе.', { m: nf.format(own + ref) })
         : t('{n} {songs} ў канцы XIX стагоддзя, з V і VI тамоў зборніка {fed} <i lang="pl">Lud białoruski na Rusi Litewskiej</i>: тыя, што спяваюцца ад імя хлопца, казака, жаўнера, рэкрута, мужа, дыялогі з мужчынскай партыяй, балады і думы, рэкруцкія, чумацкія, жартоўныя і застольныя, круцёлкі і іншыя танцы, валачобныя, калядныя і хрэсьбінныя. Для {m} з іх ёсць ноты, і мелодыю можна праслухаць.', { n: nf.format(SONGS.length), songs: plural(SONGS.length, 'песня, запісаная', 'песні, запісаныя', 'песень, запісаных'), fed: fed, m: nf.format(own + ref) })) + '</p>' +
       // on a wide screen the description is shorter and the search is right under it
-      (ADULT ? '' : '<p class="sub short">' + t(ALL ? '{n} {songs} ў канцы XIX стагоддзя, з V і VI тамоў зборніка {fed}. Для {m} з іх ёсць ноты, і мелодыю можна праслухаць.' : '{n} {songs} ў канцы XIX стагоддзя: тыя, што спяваюцца ад імя хлопца, казака, жаўнера, рэкрута або мужа. З V і VI тамоў зборніка {fed}. Для {m} з іх ёсць ноты, і мелодыю можна праслухаць.', { n: nf.format(SONGS.length), songs: plural(SONGS.length, 'песня, запісаная', 'песні, запісаныя', 'песень, запісаных'), fed: fed, m: nf.format(own + ref) }) + '</p>') +
-      '<form class="home-q" id="homeForm" role="search">' + svg('search', '') + '<input id="homeQ" type="search" value="' + esc(st.q) + '" placeholder="' + t('Радок, назва, нумар або імя') + '" aria-label="' + t('Пошук песні') + '" autocomplete="off" spellcheck="false" enterkeyhint="search"><button>' + t('Знайсці песню') + '</button></form>' +
+      (ADULT ? '' : '<p class="sub short">' + t(ALL ? '{n} {songs} ў канцы XIX стагоддзя, з V і VI тамоў зборніка {fed} <i lang="pl">Lud białoruski na Rusi Litewskiej</i>. Для {m} з іх ёсць ноты, і мелодыю можна праслухаць.' : '{n} {songs} ў канцы XIX стагоддзя: тыя, што спяваюцца ад імя хлопца, казака, жаўнера, рэкрута або мужа. З V і VI тамоў зборніка {fed} <i lang="pl">Lud białoruski na Rusi Litewskiej</i>. Для {m} з іх ёсць ноты, і мелодыю можна праслухаць.', { n: nf.format(SONGS.length), songs: plural(SONGS.length, 'песня, запісаная', 'песні, запісаныя', 'песень, запісаных'), fed: fed, m: nf.format(own + ref) }) + '</p>') +
+      '<form class="home-q" id="homeForm" role="search">' + svg('search', '') + '<input id="homeQ" type="search" value="' + esc(st.q) + '" placeholder="' + t('Радок, назва, нумар або імя') + '" aria-label="' + t('Пошук песні') + '" autocomplete="off" spellcheck="false" enterkeyhint="search"><button aria-label="' + t('Знайсці песню') + '" title="' + t('Знайсці песню') + '">' + svg('arrow', '') + '</button></form>' +
       '<div class="hero-types">' + catNames.filter(function (c) { return c !== 'не вызначаны'; }).slice(0, 6).map(function (c) { return '<button data-facet-set="cat" data-value="' + esc(c) + '">' + esc(tv(c)) + '<small class="num">' + cats[c] + '</small></button>'; }).join('') + '</div>' +
       '<button class="home-search" id="homeSearch">' + svg('search', '') + t('Нумар, радок, імя…') + '</button></div>' +
       (ALL && !ADULT ? '<figure><img src="img/lachavicy-muzyki.jpg" width="1100" height="707" alt="' + t('Скрыпач, музыка з басэтляй і хлопчык з бубнам каля хаты, побач жанчыны з дзецьмі') + '" fetchpriority="high">' : '<figure><img src="img/lachavicy-muzyki-hero.jpg" alt="' + t('Скрыпач, музыка з басэтляй і хлопчык з бубнам каля хаты пад саламянай страхой') + '" fetchpriority="high">') +
       '<figcaption class="ph-cap">' + t('Вясковыя музыкі, Ляхавічы, 1913. Wikimedia Commons, грамадскі набытак') + '</figcaption></figure></section>' +
-      '<p class="actions"><a class="btn primary" id="firstSong" href="#' + esc(first.id) + '">' + svg('book', '') + t('Адкрыць першую песню') + '</a><a class="btn quiet" href="#map">' + svg('map', '') + t('Мапа мясцін') + '</a>' + (ADULT ? '<a class="btn quiet" href="' + MAIN + '">' + t('Асноўны каталог') + '</a>' : '') + '</p>' +
+      (ADULT ? '<p class="actions"><a class="btn quiet" href="' + MAIN + '">' + t('Асноўны каталог') + '</a></p>' : '') +
+      // the catalogue comes right after the search, the story of the collection after it
+      (ADULT ? '' : '<h2>' + t('Па тамах') + '</h2><ul class="cats vols">' + VOLS.map(function (v) { return '<li><button data-facet-set="vol" data-value="т. ' + v[0] + '"' + bar(volN(v), volMax) + '><span>' + t('Том {v}', { v: v[0] }) + ' <small>' + v[1] + '</small></span><span class="num">' + volN(v) + '</span></button></li>'; }).join('') + '</ul>') +
+      '<h2>' + t('Па тыпах') + '</h2><ul class="cats">' + catNames.map(function (c) { return '<li><button data-facet-set="cat" data-value="' + esc(c) + '"' + bar(cats[c], cats[catNames[0]]) + '><span>' + esc(tv(c)) + '</span><span class="num">' + cats[c] + '</span></button></li>'; }).join('') + '</ul>' +
+      '<h2>' + t('Па мясцінах') + '</h2><p>' + t('Усе вёскі і мястэчкі, адкуль паходзяць гэтыя песні, — на <a href="#map">мапе</a>.') + '</p><ul class="cats">' + regionList().map(function (r, i, all) { return '<li><button data-facet-set="place" data-value="' + esc(r[0]) + '"' + bar(r[1], all[0][1]) + '><span>' + esc(tv(r[0])) + '</span><span class="num">' + r[1] + '</span></button></li>'; }).join('') + '</ul>' +
       (MINI || ADULT ? '' : '<section class="music collector"><figure><img src="img/fedarouski.jpg" alt="' + t('Міхал Федароўскі') + '" loading="lazy"><figcaption>' + t('Міхал Федароўскі (1853–1923). Фота з IV тома «Lud białoruski», 1935. Polona, грамадскі набытак') + '</figcaption></figure>' +
       '<div><p class="eyebrow">' + t('Збіральнік') + '</p><h2>' + t('Міхал Федароўскі') + '</h2><p>' + t('З 1877 па 1905 год ён збіраў песні, казкі, прыказкі і павер\'і з Ваўкавышчыны, Слонімшчыны, Лідчыны, Сакольшчыны і суседніх паветаў. Запісы паходзілі з розных крыніц. З гэтых матэрыялаў склалася восем тамоў «Lud białoruski na Rusi Litewskiej».') + '</p><p>' + t('Песні з нотамі ўвайшлі ў V і VI тамы. Пры кожнай песні пазначана мясціна і, калі вядома, ад каго яе запісалі.') + '</p></div></section>' +
       // how the songs were gathered and the tunes written down: Lud białoruski t. V (1958) «Od redakcji» and t. VII (1969), articles by Kozerska, Obrębska-Jabłońska, Damrosz and Stęszewski
@@ -2286,10 +2297,7 @@ a.place { text-decoration: none; }
       '<p class="inf-hint">' + t('Усяго {n} {names}. Націсніце на імя, каб убачыць песні, запісаныя ад гэтага чалавека, або выберыце яго ў фільтры «Ад каго запісана».', { n: nf.format(Object.keys(infMap).length), names: plural(Object.keys(infMap).length, 'імя', 'імёны', 'імёнаў') }) + '</p>' + people(true)) +
       '<section class="music melody"><div><p class="eyebrow">' + t('Мелодыі') + '</p><h2>' + t('Песні, запісаныя больш за сто гадоў таму, гучаць зноў') + '</h2><p>' + t('Для {n} песень ёсць ноты. Іх можна праслухаць голасам, на дудзе, дудцы, цымбалах або кларнеце, развучыць павольна і па крузе, падабраць вышыню пад свой голас.', { n: nf.format(own + ref) }) + '</p><p>' + t('Курсор паказвае на нотах, што гучыць зараз.') + '</p></div>' +
       '<figure><img src="img/lud-t1.jpg" alt="' + t('Тытульны ліст I тома Lud białoruski, 1897') + '" loading="lazy"><figcaption>' + t('Тытульны ліст I тома, Кракаў, 1897. Polona, грамадскі набытак') + '</figcaption></figure></section>') +
-      (ADULT ? '' : '<h2>' + t('Па тамах') + '</h2><ul class="cats vols">' + VOLS.map(function (v) { return '<li><button data-facet-set="vol" data-value="т. ' + v[0] + '"' + bar(volN(v), volMax) + '><span>' + t('Том {v}', { v: v[0] }) + ' <small>' + v[1] + '</small></span><span class="num">' + volN(v) + '</span></button></li>'; }).join('') + '</ul>') +
-      '<h2>' + t('Па тыпах') + '</h2><ul class="cats">' + catNames.map(function (c) { return '<li><button data-facet-set="cat" data-value="' + esc(c) + '"' + bar(cats[c], cats[catNames[0]]) + '><span>' + esc(tv(c)) + '</span><span class="num">' + cats[c] + '</span></button></li>'; }).join('') + '</ul>' +
-      '<h2>' + t('Па мясцінах') + '</h2><p>' + t('Усе вёскі і мястэчкі, адкуль паходзяць гэтыя песні, — на <a href="#map">мапе</a>.') + '</p><ul class="cats">' + regionList().map(function (r, i, all) { return '<li><button data-facet-set="place" data-value="' + esc(r[0]) + '"' + bar(r[1], all[0][1]) + '><span>' + esc(tv(r[0])) + '</span><span class="num">' + r[1] + '</span></button></li>'; }).join('') + '</ul>' +
-      (MINI ? '' : '<div class="places after-cats">' + PLACE_CARDS.map(placeCard).join('') + '</div>') +
+      (MINI ? '' : '<h2>' + t('Мясціны') + '</h2><div class="places after-cats">' + PLACE_CARDS.map(placeCard).join('') + '</div>') +
       '<h2>' + t('Што ёсць пры песні') + '</h2><p>' + t('Нумар паводле выдання, мясціна (павет і арыгінальны загаловак), ад каго запісана, тэмп, зноскі і старонка. Ноты выразаныя са сканаў; калі ў выданні напісана «na mel. nr …», ноты той мелодыі пастаўлены проста пры песні, нават калі яна ў іншым томе. Пры песнях VI тома пазначаны і танец («Kruciołka», «Polka drobna»…), калі ён ёсць у выданні.') + '</p>' +
       '<h2>' + t('Мелодыі') + '</h2><p>' + t('Ноты распазнаныя аўтаматычна і гучаць праз сінтэзатар голасам дудкі, цымбалаў або кларнета, з бурдонам на выбар. «Паслухаць» іграе мелодыю адзін раз, «Развучыць» — павольней і па крузе. Актаву, вышыню і тэмп можна падабраць пад свой голас, а курсор паказвае на нотах, што гучыць зараз. У рытме і асобных нотах магчымыя памылкі распазнавання.') + '</p>' +
       '<h2>' + t('Тэкст') + '</h2><p>' + t('Тэкст пераведзены з польскай лацінкі Федароўскага ў беларускую кірыліцу з захаваннем дыялектнага вымаўлення і націскаў. Арыгінальны запіс можна паглядзець кнопкай «Арыгінал» або «Побач».') + '</p>' +
@@ -2297,6 +2305,7 @@ a.place { text-decoration: none; }
       (ADULT || MINI ? '' : '<h2>' + t('Фрывольныя песні') + ' <span class="age">18+</span></h2><p>' + t('Абсцэнныя песні і прыпеўкі да танцаў з тома VIa сабраныя ў <a href="{href}">асобным раздзеле</a> толькі для дарослых. У гэты каталог і пошук яны не трапляюць.', { href: A18 }) + '</p>') +
       '<h2>' + t('Клавішы') + '</h2><dl class="keys"><dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>' + t('папярэдняя і наступная песня') + '</dd><dt><kbd>/</kbd></dt><dd>' + t('пошук') + '</dd><dt><kbd>' + t('Прабел') + '</kbd></dt><dd>' + t('паслухаць мелодыю або спыніць') + '</dd></dl>' +
       '</article>';
+    rowEnds();
     unloadSong();
   }
 
@@ -2453,8 +2462,8 @@ a.place { text-decoration: none; }
   }
   function refilter() { browse = anyFilter() || !!deskQ(); resTop = resShown = 0; compute(); counts(); renderList(); syncUrl(); resLink(); if (mapOn()) { renderMap(); return; } if (cur) { var y = $('main').scrollTop; renderSong(cur); $('main').scrollTop = y; return; }
     if (browse && wide.matches) { renderResults(); return; }
-    // the home page is already there: only its link to the first song depends on the search and filters
-    var go = $('firstSong'); if (go) go.href = '#' + (visible[0] || SONGS[0]).id; else renderIntro();
+    // the home page does not depend on the search and filters
+    if (!$('homeForm')) renderIntro();
   }
   // ---------- menu (drawer on small screens) ----------
   function openMenu() { if (matchMedia('(max-width: 900px)').matches) { $('app').classList.add('menu'); $('menu').setAttribute('aria-expanded', 'true'); scrollListToCur(); } }
@@ -2551,6 +2560,10 @@ a.place { text-decoration: none; }
     var d = $('phBox'); if (d.showModal) d.showModal(); else d.setAttribute('open', '');
   }
 
+  // the arrows of the photo row hide at its ends (scroll does not bubble, so it is caught on the way down)
+  function rowEnds() { var row = $('peopleRow'); if (!row) return; var b = row.parentNode.querySelectorAll('[data-row]'); b[0].disabled = row.scrollLeft < 8; b[1].disabled = row.scrollLeft + row.clientWidth > row.scrollWidth - 8; }
+  $('view').addEventListener('scroll', function (e) { if (e.target.id === 'peopleRow') rowEnds(); }, true);
+
   // delegated clicks inside the page
   $('view').addEventListener('click', function (e) {
     var t = e.target;
@@ -2559,6 +2572,7 @@ a.place { text-decoration: none; }
     var rc = t.closest('.res-act [data-clear]'); if (rc) { if (rc.getAttribute('data-clear') === 'group') { st.group = 'all'; save(FK + 'group', st.group); refilter(); } else clearFacet(rc.getAttribute('data-clear')); return; }
     if (t.closest('#resReset')) { resetAll(); return; }
     var ph = t.closest('#pHelp'); if (ph) { var nt = document.querySelector('.pnote'), on = nt.classList.toggle('on'); if (on) nt.hidden = false; ph.setAttribute('aria-expanded', on); return; }
+    var rb = t.closest('[data-row]'); if (rb) { var row = $('peopleRow'); row.scrollBy({ left: rb.getAttribute('data-row') * row.clientWidth * .8, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); return; }
     if (t.closest('#homeSearch')) { openMenu(); $('q').focus(); return; }
     if (t.closest('#printBtn')) { stopPlay(); window.print(); return; }
     if (t.closest('#shareBtn')) { shareSong(); return; }
