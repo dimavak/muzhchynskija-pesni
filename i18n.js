@@ -31,8 +31,6 @@
     ["Светлая тэма", "Jasny motyw", "Light theme"],
     ["Цёмная тэма", "Ciemny motyw", "Dark theme"],
     ["Спіс песень", "Lista pieśni", "Song list"],
-    ["Шырыня спіса песень", "Szerokość listy pieśni", "Song list width"],
-    ["Пацягніце, каб змяніць шырыню спіса. Двайны пстрык вяртае звычайную", "Przeciągnij, aby zmienić szerokość listy. Dwukrotne kliknięcie przywraca zwykłą", "Drag to change the width of the list. Double-click to restore the usual width"],
     ["Песні", "Pieśni", "Songs"],
     ["Пошук песні", "Szukaj pieśni", "Search songs"],
     ["Нумар, радок, імя…", "Numer, wers, imię…", "Number, line, name…"],
