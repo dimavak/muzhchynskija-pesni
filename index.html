@@ -149,8 +149,7 @@ h1, h2, h3 { text-wrap: balance; }
 .catsw a[aria-current] small { color: inherit; opacity: .85; }
 .kat { display: inline-flex; align-items: center; flex: none; font: 700 12px/1 var(--sans); letter-spacing: .04em; text-transform: uppercase; color: var(--thread-ink); background: var(--thread); border-radius: 6px; padding: 5px 7px; vertical-align: middle; white-space: nowrap; }
 .home h1 .kat { font-size: .3em; position: relative; top: -.2em; }
-/* a blue moustache marks the men's songs in the full catalogue */
-.mtag { flex: none; display: inline-block; width: 27px; height: 10px; margin-left: 8px; fill: currentColor; color: #1d4f91; vertical-align: 0; }
+.mtag { display: inline-block; margin-left: 6px; font: 700 11px/1 var(--sans); color: #1d4f91; border: 1px solid currentColor; border-radius: 4px; padding: 2px 3px; vertical-align: 1px; }
 :root[data-theme="dark"] .mtag { color: #8fb6ff; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .mtag { color: #8fb6ff; } }
 .cat-note { border-left: 4px solid var(--thread); background: var(--thread-wash); padding: 10px 14px; border-radius: 0 var(--r) var(--r) 0; }
@@ -215,8 +214,6 @@ h1, h2, h3 { text-wrap: balance; }
 .reset { justify-self: start; border: 0; background: transparent; color: var(--thread); padding: 6px 2px; font-size: 15px; text-decoration: underline; text-underline-offset: .2em; }
 .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 10px 22px 0; font-size: 14px; color: var(--ink-2); }
 .legend span { display: inline-flex; align-items: center; gap: 4px; }
-.legend span[hidden] { display: none; }
-.legend .mtag { margin: 0 3px 0 0; }
 .ic { width: 17px; height: 17px; flex: none; }
 .ic.own { fill: var(--own); }
 .ic.ref { fill: var(--ref); }
@@ -819,6 +816,7 @@ a.place { text-decoration: none; }
   .item .t { font-size: 18px; }
   .item[aria-current="page"] { background: var(--thread-soft); color: var(--on-soft); box-shadow: none; }
   .item[aria-current="page"] .n { color: inherit; }
+  .mtag { padding: 3px 0; border: 0; font-size: 13px; font-weight: 500; }
 
   /* the song page: the notes a little smaller, so that the words begin on the first screen */
   .score { display: grid; grid-template-columns: minmax(0, 1fr) auto; box-shadow: none; }
@@ -916,6 +914,7 @@ a.place { text-decoration: none; }
   .item { min-height: 48px; border-radius: 12px; }
   .item .t { font: 400 15.5px/1.25 var(--sans); }
   .item[aria-current="page"] .t { font-weight: 600; }
+  .mtag { padding: 4px 6px; border: 0; border-radius: 7px; background: color-mix(in srgb, currentColor 13%, transparent); font-weight: 600; }
   /* segmented controls: a grey track with a raised thumb */
   .seg, .lyr .seg, .groups { gap: 2px; padding: 3px; border: 0; border-radius: 13px; background: var(--track); overflow: visible; }
   .seg button, .groups button, #pInst button { border: 0; border-radius: 10px; }
@@ -1129,7 +1128,7 @@ a.place { text-decoration: none; }
             </div>
           </details>
         </div>
-        <p class="legend"><span><svg class="ic own" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg><span data-t>свае ноты</span></span><span><svg class="ic ref" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h3V3H9zM17 11h6v6h-2v-2.59l-4.3 4.3-1.41-1.42 4.29-4.29H17z"/></svg><span data-t>ноты іншай песні</span></span><span id="legendMen" hidden><svg class="mtag" viewBox="0 1 32 12" aria-hidden="true"><path d="M16 5C14.7 2.3 12.2 1.2 9.9 1.9 7.3 2.7 6.2 5.5 4.4 7 3.2 8 1.5 7.2 1.8 4.8.2 7 .3 10.5 3.1 11.5c3.7 1.3 10.3.7 12.9-3.3 2.6 4 9.2 4.6 12.9 3.3 2.8-1 2.9-4.5 1.3-6.7.3 2.4-1.4 3.2-2.6 2.2-1.8-1.5-2.9-4.3-5.5-5.1C19.8 1.2 17.3 2.3 16 5z"/></svg><span data-t>мужчынскія</span></span></p>
+        <p class="legend"><span><svg class="ic own" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg><span data-t>свае ноты</span></span><span><svg class="ic ref" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h3V3H9zM17 11h6v6h-2v-2.59l-4.3 4.3-1.41-1.42 4.29-4.29H17z"/></svg><span data-t>ноты іншай песні</span></span></p>
         <a class="res-link" id="resLink" href="#" hidden></a>
         <nav class="list" id="list" aria-label="Спіс песень"></nav>
       </div>
@@ -1249,7 +1248,6 @@ a.place { text-decoration: none; }
       if (a.getAttribute('data-k') === 'all' || cur.men) a.href = kq(a.getAttribute('data-k')) + '#' + encodeURIComponent(cur.id);
     });
     document.getElementById('k-men').textContent = MEN_COUNT;
-    document.getElementById('legendMen').hidden = !ALL;
     document.getElementById('k-all').textContent = ALL ? SONGS.length : MEN_COUNT + ALL_EXTRA;
   }
   if (ADULT) {
@@ -1283,7 +1281,6 @@ a.place { text-decoration: none; }
     sun: 'M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zM2 13h2a1 1 0 0 0 0-2H2a1 1 0 0 0 0 2zm18 0h2a1 1 0 0 0 0-2h-2a1 1 0 0 0 0 2zM11 2v2a1 1 0 0 0 2 0V2a1 1 0 0 0-2 0zm0 18v2a1 1 0 0 0 2 0v-2a1 1 0 0 0-2 0zM5.99 4.58a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41L5.99 4.58zm12.37 12.37a1 1 0 0 0-1.41 1.41l1.06 1.06a1 1 0 0 0 1.41-1.41l-1.06-1.06zm1.06-10.96a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06zM7.05 18.36a1 1 0 0 0-1.41-1.41l-1.06 1.06a1 1 0 0 0 1.41 1.41l1.06-1.06z',
     minus: 'M19 13H5v-2h14v2z', stop: 'M6 6h12v12H6z',
     arrow: 'M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z',
-    men: 'M16 5C14.7 2.3 12.2 1.2 9.9 1.9 7.3 2.7 6.2 5.5 4.4 7 3.2 8 1.5 7.2 1.8 4.8.2 7 .3 10.5 3.1 11.5c3.7 1.3 10.3.7 12.9-3.3 2.6 4 9.2 4.6 12.9 3.3 2.8-1 2.9-4.5 1.3-6.7.3 2.4-1.4 3.2-2.6 2.2-1.8-1.5-2.9-4.3-5.5-5.1C19.8 1.2 17.3 2.3 16 5z',
     noteRef: 'M9 3v10.55c-.59-.34-1.27-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h3V3H9zM17 11h6v6h-2v-2.59l-4.3 4.3-1.41-1.42 4.29-4.29H17z',
     close: 'M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
     expand: 'M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6z',
@@ -1577,7 +1574,6 @@ a.place { text-decoration: none; }
     [].forEach.call($('groups').children, function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-g') === st.group); });
     renderFacets();
   }
-  function menMark() { return '<svg class="mtag" viewBox="0 1 32 12" role="img" aria-label="' + t('Мужчынская песня') + '"><title>' + t('Мужчынская песня') + '</title><path d="' + IC.men + '"/></svg>'; }
   function noteIcon(s) {
     if (s.group === 'own') return '<svg class="ic own" viewBox="0 0 24 24" role="img" aria-label="' + t('свае ноты') + '"><path d="' + IC.note + '"/></svg>';
     if (s.group === 'ref') return '<svg class="ic ref" viewBox="0 0 24 24" role="img" aria-label="' + t('ноты іншай песні') + '"><path d="' + IC.noteRef + '"/></svg>';
@@ -1588,7 +1584,7 @@ a.place { text-decoration: none; }
   function itemsHtml(from, to) {
     var h = [];
     visible.slice(from, to).forEach(function (s) {
-      h.push('<a class="item" href="#' + esc(s.id) + '"' + (cur && cur.id === s.id ? ' aria-current="page"' : '') + '><span class="n num">' + esc(s.id) + '</span><span class="t"><span' + titleLang(s) + '>' + esc(T(s)) + '</span>' + (ALL && s.men ? menMark() : '') + '</span>' + (noteIcon(s) || '<span></span>') + '</a>');
+      h.push('<a class="item" href="#' + esc(s.id) + '"' + (cur && cur.id === s.id ? ' aria-current="page"' : '') + '><span class="n num">' + esc(s.id) + '</span><span class="t"><span' + titleLang(s) + '>' + esc(T(s)) + '</span>' + (ALL && s.men ? '<span class="mtag" title="' + t('Мужчынская песня') + '">' + t('муж.') + '</span>' : '') + '</span>' + (noteIcon(s) || '<span></span>') + '</a>');
     });
     return h.join('');
   }
@@ -1639,7 +1635,7 @@ a.place { text-decoration: none; }
     var words = st.q.trim() && qs.length && !/^\d+[ab]?$/.test(qs[0]) ? qs : [], to = Math.min(visible.length, resShown + RES_STEP);
     el.insertAdjacentHTML('beforeend', visible.slice(resShown, to).map(function (s) {
       var title = T(s).replace(/\u0301/g, '').trim();
-      return '<a href="#' + esc(s.id) + '"><span class="n num">' + esc(s.id) + '</span><span><b' + titleLang(s) + '>' + markWords(title, words) + '</b>' + (ALL && s.men ? menMark() : '') + '</span>' +
+      return '<a href="#' + esc(s.id) + '"><span class="n num">' + esc(s.id) + '</span><span><b' + titleLang(s) + '>' + markWords(title, words) + '</b>' + (ALL && s.men ? ' <span class="mtag" title="' + t('Мужчынская песня') + '">' + t('муж.') + '</span>' : '') + '</span>' +
         foundLine(s, words, title) + '<span class="pl">' + esc(BE ? (s.region || '').replace(' пав.', ' павет') : tv(s.region || '')) + '</span>' + (noteIcon(s) || '<span></span>') + '</a>';
     }).join('') + (to < visible.length ? '<div class="list-more" aria-hidden="true"></div>' : ''));
     resShown = to;
@@ -2255,7 +2251,7 @@ a.place { text-decoration: none; }
       '<article class="home">' +
       '<section class="hero-ph split' + (ALL && !ADULT ? ' wide' : '') + '">' +
       '<div class="hero-in"><p class="kicker">' + t('Міхал Федароўскі') + ' · Lud białoruski · ' + tv(ADULT ? 'т. VIa' : 'т. V–VI') + '</p><h1>' + NAME + (ADULT ? ' <span class="age">18+</span>' : '') + '</h1>' +
-      '<p class="sub long">' + (ALL && !ADULT ? t('{n} {songs} ў канцы XIX стагоддзя: усе песні V і VI тамоў зборніка {fed} <i lang="pl">Lud białoruski na Rusi Litewskiej</i>: любоўныя, вясельныя, сямейныя, каляндарныя, вайсковыя, балады, жартоўныя, танцавальныя, абрадавыя і песні, запісаныя па-польску. Мужчынскія пазначаны ў спісе сінімі вусамі. Для {m} з іх ёсць ноты, і мелодыю можна праслухаць.', { n: nf.format(SONGS.length), songs: plural(SONGS.length, 'песня, запісаная', 'песні, запісаныя', 'песень, запісаных'), fed: fed, m: nf.format(own + ref) }) : ADULT ? t('{n} {songs} ў канцы XIX стагоддзя, з тома VIa зборніка {fed} <i lang="pl">Lud białoruski na Rusi Litewskiej</i>, раздзелы «Pieśni obsceniczne» і «Pieśni obsceniczne taneczne»: жартоўныя і непрыстойныя песні, дыялогі, прыпеўкі да круцёлкі, полькі і мяцеліцы.', { n: nf.format(SONGS.length), songs: ALL ? plural(SONGS.length, 'песня і прыпеўка, запісаная', 'песні і прыпеўкі, запісаныя', 'песень і прыпевак, запісаных') : plural(SONGS.length, 'мужчынская песня і прыпеўка, запісаная', 'мужчынскія песні і прыпеўкі, запісаныя', 'мужчынскіх песень і прыпевак, запісаных'), fed: fed }) + ' ' + t(ALL ? 'Тут і мужчынскія песні (у спісе з сінімі вусамі), і песні ад імя жанчыны.' : 'Песні, якія спяваюцца ад імя жанчыны, тут не паказаныя: іх уключае пераключальнік «Усе песні».') + ' ' + t('Для {m} з іх ёсць ноты, і мелодыю можна праслухаць. Гэты раздзел асобны: у асноўны каталог і пошук ён не трапляе.', { m: nf.format(own + ref) })
+      '<p class="sub long">' + (ALL && !ADULT ? t('{n} {songs} ў канцы XIX стагоддзя: усе песні V і VI тамоў зборніка {fed} <i lang="pl">Lud białoruski na Rusi Litewskiej</i>: любоўныя, вясельныя, сямейныя, каляндарныя, вайсковыя, балады, жартоўныя, танцавальныя, абрадавыя і песні, запісаныя па-польску. Мужчынскія пазначаны ў спісе знакам «муж.». Для {m} з іх ёсць ноты, і мелодыю можна праслухаць.', { n: nf.format(SONGS.length), songs: plural(SONGS.length, 'песня, запісаная', 'песні, запісаныя', 'песень, запісаных'), fed: fed, m: nf.format(own + ref) }) : ADULT ? t('{n} {songs} ў канцы XIX стагоддзя, з тома VIa зборніка {fed} <i lang="pl">Lud białoruski na Rusi Litewskiej</i>, раздзелы «Pieśni obsceniczne» і «Pieśni obsceniczne taneczne»: жартоўныя і непрыстойныя песні, дыялогі, прыпеўкі да круцёлкі, полькі і мяцеліцы.', { n: nf.format(SONGS.length), songs: ALL ? plural(SONGS.length, 'песня і прыпеўка, запісаная', 'песні і прыпеўкі, запісаныя', 'песень і прыпевак, запісаных') : plural(SONGS.length, 'мужчынская песня і прыпеўка, запісаная', 'мужчынскія песні і прыпеўкі, запісаныя', 'мужчынскіх песень і прыпевак, запісаных'), fed: fed }) + ' ' + t(ALL ? 'Тут і мужчынскія песні (у спісе са знакам «муж.»), і песні ад імя жанчыны.' : 'Песні, якія спяваюцца ад імя жанчыны, тут не паказаныя: іх уключае пераключальнік «Усе песні».') + ' ' + t('Для {m} з іх ёсць ноты, і мелодыю можна праслухаць. Гэты раздзел асобны: у асноўны каталог і пошук ён не трапляе.', { m: nf.format(own + ref) })
         : t('{n} {songs} ў канцы XIX стагоддзя, з V і VI тамоў зборніка {fed} <i lang="pl">Lud białoruski na Rusi Litewskiej</i>: тыя, што спяваюцца ад імя хлопца, казака, жаўнера, рэкрута, мужа, дыялогі з мужчынскай партыяй, балады і думы, рэкруцкія, чумацкія, жартоўныя і застольныя, круцёлкі і іншыя танцы, валачобныя, калядныя і хрэсьбінныя. Для {m} з іх ёсць ноты, і мелодыю можна праслухаць.', { n: nf.format(SONGS.length), songs: plural(SONGS.length, 'песня, запісаная', 'песні, запісаныя', 'песень, запісаных'), fed: fed, m: nf.format(own + ref) })) + '</p>' +
       // on a wide screen the description is shorter and the search is right under it
       (ADULT ? '' : '<p class="sub short">' + t(ALL ? '{n} {songs} ў канцы XIX стагоддзя, з V і VI тамоў зборніка {fed}. Для {m} з іх ёсць ноты, і мелодыю можна праслухаць.' : '{n} {songs} ў канцы XIX стагоддзя: тыя, што спяваюцца ад імя хлопца, казака, жаўнера, рэкрута або мужа. З V і VI тамоў зборніка {fed}. Для {m} з іх ёсць ноты, і мелодыю можна праслухаць.', { n: nf.format(SONGS.length), songs: plural(SONGS.length, 'песня, запісаная', 'песні, запісаныя', 'песень, запісаных'), fed: fed, m: nf.format(own + ref) }) + '</p>') +
