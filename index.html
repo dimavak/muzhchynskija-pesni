@@ -768,7 +768,7 @@ a.tag.men:hover, .apparatus a:hover, .apparatus .flink:hover, .linkbtn:hover { t
 .pbtn { padding: 0 20px 0 16px; border-color: transparent; background: var(--track); font-size: 15.5px; font-weight: 600; }
 .pbtn.main { border-color: transparent; box-shadow: none; }
 /* song page */
-.sec-h h2, .mapv h2, .home > h2, .sec-title h2, .music h2, .people-h, .how h3 { font-family: var(--sans); font-weight: 700; letter-spacing: -.022em; }
+.sec-h h2, .mapv h2 { font-family: var(--sans); font-weight: 700; letter-spacing: -.022em; }
 .score { border: 0; border-radius: 26px; box-shadow: var(--lift); }
 .sheets { padding: 20px 20px 6px; }
 .player { padding: 14px 18px 18px; border: 0; }
@@ -803,9 +803,8 @@ dialog.corr-dlg { border-radius: 26px; padding: 24px 24px 20px; background: var(
 .sec-title, .music { margin: 88px 0 24px; }
 .people-h { margin-top: 72px; }
 .sec-title h2, .music h2 { margin-top: 0; }
-.sec-title h2 { font-size: clamp(26px, 2.6vw, 32px); }
-.music h2 { font-size: clamp(26px, 3vw, 36px); line-height: 1.15; }
-.home .hero-ph .sub, .home .music p, .home .informants p, .home .how p, .home .tl p, .home .people-note, .home .how ul.marks { font-family: var(--sans); font-size: 16.5px; line-height: 1.55; }
+/* the texts about the collection keep the book typeface, like the songs themselves */
+.home > p:not([class]), .home > .cat-note { font: 400 17px/1.6 var(--serif); }
 .home .hero-ph .kicker, .home .music .eyebrow, .home .eyebrow { color: var(--ink-3); font-size: 15px; font-weight: 500; letter-spacing: 0; text-transform: none; }
 .home .hero-ph.split .kicker { color: var(--ink-3); }
 .hero-ph.split { min-height: 0; margin-top: 0; background: none; color: var(--ink); }
