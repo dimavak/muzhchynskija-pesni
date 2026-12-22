@@ -729,7 +729,7 @@ dialog.ph-box .ph-prev svg { transform: rotate(180deg); }
 }
 /* ---------- wide screens: search, results, the song page and the lists ----------
    Additions to the book-like look, for windows wide enough to keep the song list open. */
-.home-q, .hero-types, .home .sub.short, .p-help, .res-link, .rail-grip { display: none; }
+.home-q, .hero-types, .home .sub.short, .p-help, .res-link { display: none; }
 @media screen and (min-width: 901px) {
   /* the home page starts with a search field */
   .hero-ph.split.wide { grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr); }
@@ -807,18 +807,6 @@ dialog.ph-box .ph-prev svg { transform: rotate(180deg); }
   .item[aria-current="page"] { background: var(--thread-soft); color: var(--on-soft); box-shadow: none; }
   .item[aria-current="page"] .n { color: inherit; }
   .mtag { padding: 3px 0; border: 0; font-size: 12px; font-weight: 500; }
-
-  /* the edge of the song list can be dragged: the song page keeps at least 640px */
-  .layout { --railw: min(var(--rail), max(320px, 100vw - 640px)); position: relative; grid-template-columns: var(--railw) minmax(0, 1fr); }
-  .rail-grip { position: absolute; z-index: 5; top: 0; bottom: 0; left: calc(var(--railw) - 3px); display: block; width: 12px; cursor: col-resize; touch-action: none; }
-  .rail-grip::before { content: ""; position: absolute; top: 0; bottom: 0; left: 2px; width: 1px; background: transparent; }
-  .rail-grip::after { content: ""; position: absolute; top: calc(50% - 22px); left: 0; width: 5px; height: 44px; border-radius: 3px; background: var(--mark); }
-  .rail-grip:hover::before, .rail-grip:focus-visible::before, .rail-drag .rail-grip::before { width: 2px; background: var(--btn); }
-  .rail-grip:hover::after, .rail-grip:focus-visible::after, .rail-drag .rail-grip::after { background: var(--btn); }
-  .rail-grip:focus-visible { outline: none; }
-  .app.gate .rail-grip { display: none; }
-  .rail-drag { cursor: col-resize; user-select: none; -webkit-user-select: none; }
-  .rail-drag iframe, .rail-drag .map { pointer-events: none; }
 
   /* the song page: the notes a little smaller, so that the words begin on the first screen */
   .score { display: grid; grid-template-columns: minmax(0, 1fr) auto; box-shadow: none; }
@@ -1133,7 +1121,6 @@ dialog.ph-box .ph-prev svg { transform: rotate(180deg); }
         <nav class="list" id="list" aria-label="Спіс песень"></nav>
       </div>
     </aside>
-    <div class="rail-grip" id="railGrip" role="separator" aria-orientation="vertical" aria-controls="list" tabindex="0" aria-label="Шырыня спіса песень"></div>
     <main class="doc" id="main" tabindex="-1"><div class="page" id="view"><div class="booting" aria-busy="true"><span></span><span></span><span></span></div></div></main>
   </div>
   <div class="scrim" id="scrim"></div>
@@ -1167,7 +1154,6 @@ dialog.ph-box .ph-prev svg { transform: rotate(180deg); }
   if (!K) document.documentElement.classList.add('cat-men');
   window.ADULT = a; window.ADULT_OK = ok; window.LANG = L;
   document.documentElement.lang = L;
-  try { var rw = +localStorage.getItem('fed5.rail'); if (rw >= 280 && rw <= 640) document.documentElement.style.setProperty('--rail', rw + 'px'); } catch (e) {}
   if (a) { var m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m); document.documentElement.classList.add('adult'); }
   document.write(!a ? '<script src="data.js"><\/script>' + (K ? '<script src="data-all.js"><\/script><script src="melodies-all.js"><\/script>' : '') : ok ? '<script src="data-18.js"><\/script>' + (K ? '<script src="data-18-all.js"><\/script><script src="melodies-all.js"><\/script>' : '') : '');
   if (L !== 'be') document.write('<script src="i18n.js"><\/script>' + (!a ? '<script src="texts-lat.js"><\/script>' + (K ? '<script src="texts-lat-all.js"><\/script>' : '') : ok ? '<script src="texts-lat-18.js"><\/script>' + (K ? '<script src="texts-lat-18-all.js"><\/script>' : '') : ''));
@@ -1680,29 +1666,6 @@ dialog.ph-box .ph-prev svg { transform: rotate(180deg); }
     saveFilters(); refilter();
   }
   (function () { var rt = document.querySelector('.rail-top'), set = function () { $('railScroll').style.setProperty('--railtop', rt.offsetHeight + 'px'); }; set(); if (window.ResizeObserver) new ResizeObserver(set).observe(rt); })();
-  // the width of the song list: drag its edge, or use the arrow keys on it; a double click brings the usual width back
-  (function () {
-    var g = $('railGrip'), root = document.documentElement, x0 = 0, w0 = 0, W = 0;
-    var now = function () { return Math.round(document.querySelector('.rail').getBoundingClientRect().width); };
-    var max = function () { return Math.min(640, Math.max(320, window.innerWidth - 640)); };
-    var aria = function () { g.setAttribute('aria-valuemin', 280); g.setAttribute('aria-valuemax', max()); g.setAttribute('aria-valuenow', now()); };
-    var set = function (w) { W = Math.round(Math.max(280, Math.min(max(), w))); root.style.setProperty('--rail', W + 'px'); };
-    var done = function () { save('rail', W); aria(); rowEnds(); };
-    var stop = function () { if (!root.classList.contains('rail-drag')) return; root.classList.remove('rail-drag'); if (W) done(); };
-    g.title = t('Пацягніце, каб змяніць шырыню спіса. Двайны пстрык вяртае звычайную');
-    g.addEventListener('pointerdown', function (e) { if (e.button) return; x0 = e.clientX; w0 = now(); W = 0; try { g.setPointerCapture(e.pointerId); } catch (x) {} root.classList.add('rail-drag'); });
-    g.addEventListener('pointermove', function (e) { if (root.classList.contains('rail-drag') && (W || Math.abs(e.clientX - x0) > 2)) set(w0 + e.clientX - x0); });
-    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(function (n) { g.addEventListener(n, stop); });
-    // without this the browser starts dragging the song link under the edge and cancels the pointer
-    g.addEventListener('mousedown', function (e) { e.preventDefault(); });
-    g.addEventListener('dblclick', function () { set(320); done(); });
-    g.addEventListener('keydown', function (e) {
-      var k = { ArrowLeft: -20, ArrowRight: 20 }[e.key];
-      if (!k && e.key !== 'Home') return;
-      e.preventDefault(); e.stopPropagation(); set(k ? now() + k : 320); done();
-    });
-    aria();
-  })();
   function scrollListToCur() { var el = $('list').querySelector('[aria-current]'); if (!el) return; el.style.position = 'static'; el.scrollIntoView({ block: 'nearest' }); el.style.position = ''; }
 
   // =====================================================================
