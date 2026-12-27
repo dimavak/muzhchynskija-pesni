@@ -4,7 +4,7 @@
 #   1) Settings → Secrets and variables → Actions → New repository secret: SUPABASE_SECRET_KEY
 #      (Supabase → Project Settings → API Keys → Secret key, пачынаецца з sb_secret_);
 #   2) Supabase → SQL Editor: выканаць supabase/corrections-3-service-role.sql (доступ service_role да табліцы)
-#      і supabase/corrections-4-auto.sql (аўтаправерка і рэдагаванне ў адмінцы);
+#      і supabase/corrections-4-auto.sql (аўтаправерка і рэдагаванне ў адмінцы), corrections-5-notes.sql (рэдагаванне нот);
 #   3) Settings → Actions → General → Workflow permissions: «Allow GitHub Actions to create and approve pull requests».
 # Запусціць неадкладна: Actions → Apply corrections → Run workflow.
 name: Apply corrections
@@ -61,7 +61,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git switch -C "$BRANCH"
-          git add data*.js texts-lat*.js
+          git add data*.js texts-lat*.js melodies*.js
           git commit -q -m "Праўкі з сайта: ${{ steps.apply.outputs.applied }}"
           git push -f origin "$BRANCH"
           num=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')

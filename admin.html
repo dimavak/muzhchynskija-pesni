@@ -116,6 +116,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
 <header><h1>Адмінка</h1><nav class="views" id="views" hidden><button data-view="corr" aria-pressed="true">Праўкі</button><button data-view="edit" aria-pressed="false">Рэдагаваць</button><button data-view="stats" aria-pressed="false">Статыстыка</button></nav><span class="grow"></span><small id="who"></small><button class="btn" id="logout" hidden>Выйсці</button></header>
 <main id="app"><p class="empty">Загрузка…</p></main>
 <script src="config.js"></script>
+<script src="notes-editor.js"></script>
 <script>
 (function () {
   'use strict';
@@ -225,10 +226,11 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
     var d = new Date(r.created_at), h = [];
     h.push('<article class="card" data-id="' + r.id + '"><div class="meta"><b>' + songLink(r) + '</b><span>' + esc(KIND[r.kind] || r.kind) + (r.script ? ' · ' + (r.script === 'lat' ? 'арыгінал' : 'кірыліца') : '') + (r.line_no ? ' · радок ' + r.line_no : '') + '</span>' +
       '<span>' + fmtDate(d) + '</span><span class="st">' + esc(r.status) + '</span>' + (r.source === 'admin' ? '<span class="st">рэдагаванне адміна</span>' : '') + (blocked[r.id] ? '<span class="blk">аўтар заблакаваны</span>' : '') + '<span>#' + r.id + '</span></div>');
-    var nt = notesPlace(r);
-    if (nt) h.push('<h3>Месца на нотах</h3><div class="npin"><img src="' + esc(nt.src) + '" alt="" loading="lazy"><span style="left:' + (nt.x * 100) + '%;top:' + (nt.y * 100) + '%"></span></div><p class="hint" style="margin:4px 0 0">' + esc(r.quote || '') + '</p>');
+    var nt = notesPlace(r), mel = r.melody && r.melody.img ? r.melody : null;
+    if (mel) h.push('<h3>Ноты, змененыя ў адмінцы</h3><div class="npin"><img src="notes/' + esc(mel.img) + '" alt="" loading="lazy"></div><p class="hint" style="margin:4px 0 0">' + esc(mel.img) + ' · ' + esc(r.suggestion || '') + (r.status === 'прынята' ? ' · трапяць на сайт праз штодзённы PR' : '') + '</p>');
+    else if (nt) h.push('<h3>Месца на нотах</h3><div class="npin"><img src="' + esc(nt.src) + '" alt="" loading="lazy"><span style="left:' + (nt.x * 100) + '%;top:' + (nt.y * 100) + '%"></span></div><p class="hint" style="margin:4px 0 0">' + esc(r.quote || '') + '</p>');
     else if (r.quote) h.push('<h3>Выдзелены тэкст</h3><blockquote>' + (r.context_before ? '<span class="ctx">' + esc(r.context_before) + '</span>' : '') + '<mark>' + esc(r.quote) + '</mark>' + (r.context_after ? '<span class="ctx">' + esc(r.context_after) + '</span>' : '') + '</blockquote>');
-    if (r.suggestion != null || r.quote) h.push('<h3>' + (r.quote && !nt ? 'Як павінна быць' : 'Што не так') + '</h3>' + (r.status === 'новая' || r.status === 'прынята' ? '<textarea class="sugg" rows="2">' + esc(r.suggestion || '') + '</textarea>' : '<div class="sugg com">' + esc(r.suggestion || '') + '</div>'));
+    if (!mel && (r.suggestion != null || r.quote)) h.push('<h3>' + (r.quote && !nt ? 'Як павінна быць' : 'Што не так') + '</h3>' + (r.status === 'новая' || r.status === 'прынята' ? '<textarea class="sugg" rows="2">' + esc(r.suggestion || '') + '</textarea>' : '<div class="sugg com">' + esc(r.suggestion || '') + '</div>'));
     if (r.comment) h.push('<h3>Каментар</h3><div class="com">' + esc(r.comment) + '</div>');
     if (r.auto_status) h.push('<h3>Аўтаправерка' + (r.auto_at ? ' · ' + fmtDate(new Date(r.auto_at)) : '') + '</h3>' + autoBox(r));
     if (r.author_name || r.author_email) h.push('<h3>Аўтар</h3><div>' + esc(r.author_name || '') + (r.author_email ? ' <a href="mailto:' + esc(r.author_email) + '">' + esc(r.author_email) + '</a>' : '') + '</div>');
@@ -239,6 +241,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
       h.push('<div class="row">' + b.join('') + '</div></article>');
       return h.join('');
     }
+    if ((nt || mel) && (r.status === 'новая' || r.status === 'прынята')) b.push('<button class="btn primary" data-a="notes">' + (mel ? 'Змяніць ноты' : 'Выправіць ноты') + '</button>');
     if (r.status === 'новая') b.push('<button class="btn ok" data-a="accept">Прыняць</button>', '<button class="btn" data-a="reject">Адхіліць</button>', '<span class="grow"></span><button class="btn" data-a="block">Заблакаваць аўтара</button>');
     if (r.status === 'прынята') b.push('<button class="btn" data-a="save">Захаваць прапанову</button>', '<button class="btn" data-a="new">Вярнуць у новыя</button>', '<button class="btn" data-a="reject">Адхіліць</button>');
     if (r.status === 'адхілена') b.push('<button class="btn" data-a="new">Вярнуць у новыя</button>' + (blocked[r.id] ? '<span class="grow"></span><button class="btn" data-a="unblock">Разблакаваць аўтара</button>' : ''));
@@ -259,7 +262,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
   }
   function draw(cnt) {
     var autoHint = '<p class="hint">Новыя праўкі тэксту штодня правяраюцца па арыгінале: тэкставым пласце PDF (ABBYY) і Tesseract. Калі арыгінал пацвярджае прапанову, праўка прымаецца сама; калі абодва прачытанні за цяперашні тэкст, адхіляецца. Тут усё, што вырашана аўтаматычна; кожнае рашэнне можна адкаціць. Незразумелыя застаюцца ў «Новых» з тлумачэннем.</p>';
-    app.innerHTML = (tab === 'auto' ? autoHint : '') + '<p class="hint">Прынятыя праўкі тэксту штодня (і па кнопцы ў GitHub Actions) трапляюць у аўтаматычны PR; пасля яго зліцця становяцца «выпраўлена». Праўкі нот і іншыя прынятыя застаюцца ў «Прынятых», іх уносіць Claude.</p>' +
+    app.innerHTML = (tab === 'auto' ? autoHint : '') + '<p class="hint">Прынятыя праўкі тэксту штодня (і па кнопцы ў GitHub Actions) трапляюць у аўтаматычны PR; пасля яго зліцця становяцца «выпраўлена». Праўкі нот выпраўляюцца кнопкай «Выправіць ноты» і трапляюць у той жа PR. Іншыя прынятыя застаюцца ў «Прынятых», іх уносіць Claude.</p>' +
       '<div class="tabs">' + STATUSES.map(function (s) { return '<button data-tab="' + s[0] + '" aria-pressed="' + (tab === s[0]) + '">' + s[1] + '<span class="n">' + (cnt[s[0]] || 0) + '</span></button>'; }).join('') + '</div>' +
       (rows.length ? rows.map(card).join('') : '<p class="empty">Тут пуста.</p>');
   }
@@ -470,6 +473,7 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
           '<div class="row"><button class="btn" id="edp" type="button">Праглядзець змены</button><button class="btn primary" id="edsv" type="button" disabled>Захаваць</button><span class="grow"></span></div><div id="edd"></div>';
         document.getElementById('edp').addEventListener('click', preview);
         document.getElementById('edsv').addEventListener('click', saveEdits);
+        box.insertAdjacentHTML('beforeend', notesBlock(r.song));
         ['edc', 'edl'].forEach(function (k) { var t = document.getElementById(k); if (t) t.addEventListener('input', function () { document.getElementById('edsv').disabled = true; document.getElementById('edd').innerHTML = ''; }); });
       });
     }).catch(function (err) { box.innerHTML = '<p class="msg">' + esc(err.message) + '</p>'; });
@@ -503,12 +507,40 @@ td.num { white-space: nowrap; font-variant-numeric: tabular-nums; }
     }).catch(function (err) { b.disabled = false; alert(err.message); });
   }
 
+  // рэдактар нот (notes-editor.js): пачынае з неўнесенай праўкі гэтай жа выявы, калі яна ёсць; захоўвае праз admin_notes()
+  function editNotes(o, btn) {
+    if (btn) btn.disabled = true;
+    var done = function () { if (btn) btn.disabled = false; };
+    api('/rest/v1/corrections?select=id,melody&status=eq.' + encodeURIComponent('прынята') + '&melody=not.is.null&melody->>img=eq.' + encodeURIComponent(o.img) + '&order=id.desc&limit=1')
+      .catch(function (err) { throw new Error('Не атрымалася прачытаць праўкі нот. Калі гэта першы раз, запусціце ў Supabase supabase/corrections-5-notes.sql. (' + err.message + ')'); })
+      .then(function (pend) {
+        o.start = pend && pend[0] ? pend[0].melody : null;
+        o.save = function (p) { return api('/rest/v1/rpc/admin_notes', { method: 'POST', body: { p: p } }); };
+        o.onSaved = function () { if (view === 'corr') refresh(); else { var m = document.getElementById('nedMsg'); if (m) m.textContent = 'Ноты ' + o.img + ' захаваныя. Яны трапяць на сайт праз штодзённы PR «Праўкі з сайта».'; } };
+        return NotesEditor.open(o);
+      })
+      .then(done, function (err) { done(); alert(err.message); });
+  }
+  function notesBlock(s) {
+    var imgs = (s.own || []).length ? s.own : ((s.refm || []).filter(function (r) { return (r.imgs || []).length; })[0] || {}).imgs || [];
+    if (!imgs.length) return '<p class="hint">Нот у гэтай песні няма.</p>';
+    return '<h3 style="margin:22px 0 6px">Ноты</h3><div class="row">' + imgs.map(function (im) {
+      var k = im.src.split('/').pop(); return '<button class="btn" type="button" data-ned="' + esc(k) + '">Рэдагаваць ' + esc(k) + '</button>';
+    }).join('') + '</div><p class="hint" id="nedMsg"></p>';
+  }
   function patch(id, body) { return api('/rest/v1/corrections?id=eq.' + id, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: body }); }
   app.addEventListener('click', function (e) {
     var t = e.target.closest('[data-tab]'); if (t) { tab = t.getAttribute('data-tab'); refresh(); return; }
     var dd = e.target.closest('[data-days]'); if (dd) { SP.days = +dd.getAttribute('data-days'); statsView(); return; }
     var dc = e.target.closest('[data-cat]'); if (dc) { SP.cat = dc.getAttribute('data-cat'); statsView(); return; }
+    var ne = e.target.closest('[data-ned]'); if (ne) { editNotes({ img: ne.getAttribute('data-ned'), song_id: ED.id, section: ED.section, title: ED.song && ED.song.title, bpm: ED.song && ED.song.bpm }, ne); return; }
     var b = e.target.closest('[data-a]'); if (!b) return;
+    if (b.getAttribute('data-a') === 'notes') {
+      var nr = rows.filter(function (x) { return x.id === +b.closest('.card').getAttribute('data-id'); })[0], np = notesPlace(nr);
+      editNotes({ img: nr.melody && nr.melody.img ? nr.melody.img : np.src.split('/').pop(), song_id: nr.song_id, section: nr.section, title: '№ ' + nr.song_id,
+        from_id: nr.melody ? null : nr.id, pin: np ? { x: np.x, y: np.y } : null }, b);
+      return;
+    }
     var c = b.closest('.card'), id = +c.getAttribute('data-id'), a = b.getAttribute('data-a'), ta = c.querySelector('textarea.sugg');
     var body = { admin_note: c.querySelector('.note').value.trim() || null };
     if (ta) body.suggestion = ta.value.trim() || null;
